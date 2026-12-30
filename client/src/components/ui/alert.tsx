@@ -1,5 +1,5 @@
 import * as React from "react"
-import { CircleAlert } from "lucide-react"
+import { AlertCircleIcon } from "@/components/icons"
 
 import { cn } from "@/lib/utils"
 
@@ -35,7 +35,7 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
 }
 
 function AlertIcon() {
-  return <CircleAlert className="h-4 w-4" />
+  return <AlertCircleIcon className="h-4 w-4" aria-hidden />
 }
 
 export { Alert, AlertDescription, AlertIcon, AlertTitle }

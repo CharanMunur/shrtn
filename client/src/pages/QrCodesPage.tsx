@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react"
-import { QrCode, Loader2, RefreshCw, ExternalLink, Download, Trash2, CheckCircle2, XCircle, Clock } from "lucide-react"
+import { Link } from "react-router-dom"
+import { GraphBarLineIcon, QrIcon, RefreshIcon, ExternalLinkSquareIcon, DownloadDownIcon, DeleteDustbin01Icon } from "@/components/icons"
 import { useAuth } from "@/providers/auth-provider"
 import { getUserUrls, generateQrCodeApi, revokeQrCodeApi, toggleUrl } from "@/lib/urls-api"
 import { ApiError } from "@/lib/api"
@@ -95,7 +96,7 @@ export function QrCodesPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-3 text-muted-foreground">
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <RefreshIcon className="h-8 w-8 animate-spin" aria-hidden />
         <span className="text-sm">Loading QR codes…</span>
       </div>
     )
@@ -104,61 +105,69 @@ export function QrCodesPage() {
   return (
     <div className="space-y-6 py-8">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">QR Codes</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">
+            QR codes
+          </h1>
           <p className="mt-1 text-muted-foreground text-sm">
             Generate and manage QR codes for your short links.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={load}
-          className="flex items-center gap-1.5 rounded-sm border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted transition-colors cursor-pointer shrink-0 mt-1"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
+        <Button variant="outline" size="sm" onClick={load} className="shrink-0">
+          <RefreshIcon className="size-3.5" aria-hidden />
           Refresh
-        </button>
+        </Button>
       </div>
 
-      {/* Stats strip */}
+      {/* Stats strip inside outer shell */}
       {urls.length > 0 && (
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-sm border border-border/60 bg-card px-4 py-3">
-            <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">Total Links</p>
-            <p className="text-2xl font-bold text-foreground mt-0.5">{urls.length}</p>
-          </div>
-          <div className="rounded-sm border border-border/60 bg-card px-4 py-3">
-            <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">QR Generated</p>
-            <p className="text-2xl font-bold text-foreground mt-0.5">{totalQr}</p>
-          </div>
-          <div className="rounded-sm border border-border/60 bg-card px-4 py-3">
-            <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">Active QRs</p>
-            <p className="text-2xl font-bold text-primary mt-0.5">{activeQr}</p>
+        <div className="ui-shell-lg">
+          <div className="grid grid-cols-3 gap-1.5">
+            <div className="ui-panel flex flex-col justify-between px-2.5 py-3 @xl:px-4 @xl:py-3.5">
+              <p className="text-xs font-medium text-muted-foreground">Total links</p>
+              <p className="text-xl @xl:text-[26px] leading-none font-semibold tracking-[-0.03em] tabular-nums text-foreground mt-2">
+                {urls.length}
+              </p>
+            </div>
+            <div className="ui-panel flex flex-col justify-between px-2.5 py-3 @xl:px-4 @xl:py-3.5">
+              <p className="text-xs font-medium text-muted-foreground">QR generated</p>
+              <p className="text-xl @xl:text-[26px] leading-none font-semibold tracking-[-0.03em] tabular-nums text-foreground mt-2">
+                {totalQr}
+              </p>
+            </div>
+            <div className="ui-panel flex flex-col justify-between px-2.5 py-3 @xl:px-4 @xl:py-3.5">
+              <p className="text-xs font-medium text-muted-foreground">Active QRs</p>
+              <p className="text-xl @xl:text-[26px] leading-none font-semibold tracking-[-0.03em] tabular-nums text-foreground mt-2">
+                {activeQr}
+              </p>
+            </div>
           </div>
         </div>
       )}
 
       {error && (
-        <div className="rounded-sm bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
+        <div className="rounded-[12px] bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
 
       {urls.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-border py-20 gap-3 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
-            <QrCode className="h-7 w-7 text-muted-foreground" />
-          </div>
-          <div>
-            <p className="font-semibold text-foreground">No links found</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Shorten a URL first to start generating QR codes.
-            </p>
+        <div className="ui-shell-lg">
+          <div className="ui-panel-lg flex flex-col items-center justify-center py-20 gap-3 text-center">
+            <span className="ui-icon-tile size-12">
+              <QrIcon className="size-5" aria-hidden />
+            </span>
+            <div>
+              <p className="font-semibold text-foreground">No links found</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Shorten a URL first to start generating QR codes.
+              </p>
+            </div>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 @min-[552px]:grid-cols-2 @min-[840px]:grid-cols-3 @min-[1110px]:grid-cols-4 gap-4">
           {urls.map((url) => {
             const hasQr = url.hasQrCode
             const isExpired = url.expiresAt && new Date(url.expiresAt) < new Date()
@@ -168,148 +177,117 @@ export function QrCodesPage() {
             return (
               <div
                 key={url.shortCode}
-                className="group flex flex-col rounded-sm border border-border/60 bg-card overflow-hidden hover:border-border transition-colors"
+                className="ui-shell-lg flex min-w-0 flex-col transition-colors hover:border-input"
               >
-                {/* Top bar: shortcode + status badge + toggle */}
-                <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border/50">
-                  <span className="text-sm font-mono font-bold text-primary truncate">
+                {/* Top gutter: shortcode + status pill + toggle */}
+                <div className="flex items-center justify-between gap-2 px-2.5 pt-1.5 pb-2.5">
+                  <span className="text-[13px] font-semibold tracking-[-0.01em] text-foreground truncate">
                     /{url.shortCode}
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
-                    {isExpired ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-yellow-400 bg-yellow-400/15 px-2 py-0.5 rounded-full border border-yellow-400/40">
-                        <Clock className="h-2.5 w-2.5" />
-                        Expired
-                      </span>
-                    ) : isActive ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full border border-green-400/40">
-                        <CheckCircle2 className="h-2.5 w-2.5" />
-                        Active
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground bg-muted px-2 py-0.5 rounded-full border border-border">
-                        <XCircle className="h-2.5 w-2.5" />
-                        Disabled
-                      </span>
-                    )}
+                    <span className={isExpired ? "ui-pill-warning" : isActive ? "ui-pill-active" : "ui-pill-muted"}>
+                      <span className="ui-status-dot" aria-hidden />
+                      {isExpired ? "Expired" : isActive ? "Active" : "Paused"}
+                    </span>
                     <Switch
                       checked={!!isActive}
                       onCheckedChange={() => handleToggleLink(url.shortCode)}
                       disabled={togglingLink === url.shortCode || !!isExpired}
                       aria-label="Toggle link active status"
+                      size="sm"
                     />
                     {togglingLink === url.shortCode && (
-                      <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                      <RefreshIcon className="size-3 animate-spin text-muted-foreground" aria-hidden />
                     )}
                   </div>
                 </div>
 
-                {/* QR Preview */}
-                <div className={`relative aspect-square flex items-center justify-center overflow-hidden ${hasQr && isActive ? "bg-white" : "bg-muted/30"}`}>
+                <div className="ui-panel-lg flex h-48 items-center justify-center px-4">
                   {hasQr && isActive ? (
-                    <>
-                      <img
-                        src={`${url.shortUrl}?format=qr`}
-                        alt={`QR Code for /${url.shortCode}`}
-                        className="w-full h-full object-contain p-6 animate-in fade-in duration-200"
-                      />
-                      {/* Hover overlay with actions */}
-                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => handleDownload(url.shortUrl, url.shortCode)}
-                          title="Download QR"
-                          className="flex items-center gap-1.5 bg-white text-gray-900 text-xs font-semibold px-3 py-2 rounded-sm hover:bg-white/90 transition-colors cursor-pointer"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          Download
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRevoke(url.shortCode)}
-                          disabled={loading}
-                          title="Revoke QR Code"
-                          className="flex items-center gap-1.5 bg-destructive text-destructive-foreground text-xs font-semibold px-3 py-2 rounded-sm hover:bg-destructive/90 transition-colors disabled:opacity-50 cursor-pointer"
-                        >
-                          {loading ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-3.5 w-3.5" />
-                          )}
-                          Revoke
-                        </button>
-                      </div>
-                    </>
-                  ) : hasQr && !isActive ? (
-                    <div className="flex flex-col items-center justify-center gap-3 p-6 text-center h-full w-full">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted border border-dashed border-border">
-                        <QrCode className="h-6 w-6 text-muted-foreground/50" />
-                      </div>
-                      <p className="text-xs text-destructive font-medium">Link is disabled</p>
-                      <p className="text-[11px] text-muted-foreground max-w-[180px]">
-                        Activate the link above to re-enable this QR code.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleRevoke(url.shortCode)}
-                        disabled={loading}
-                        className="text-[11px] text-muted-foreground underline hover:text-foreground transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        {loading ? "Revoking…" : "Revoke QR instead"}
-                      </button>
-                    </div>
+                    <img
+                      src={`${url.shortUrl}?format=qr`}
+                      alt={`QR code for /${url.shortCode}`}
+                      className="size-40 max-w-full rounded-[8px] bg-white object-contain p-2 [image-rendering:pixelated]"
+                    />
                   ) : (
-                    <div className="flex flex-col items-center justify-center gap-3 p-6 text-center h-full w-full">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted border border-dashed border-border">
-                        <QrCode className="h-6 w-6 text-muted-foreground/50" />
-                      </div>
-                      {!isActive ? (
-                        <p className="text-xs text-destructive font-medium px-4">
-                          {isExpired
-                            ? "Link expired — QR unavailable."
-                            : "Activate link to generate a QR code."}
-                        </p>
-                      ) : (
-                        <>
-                          <p className="text-[11px] text-muted-foreground max-w-[160px]">
-                            No QR code generated yet.
-                          </p>
-                          <Button
-                            size="sm"
-                            disabled={loading}
-                            onClick={() => handleGenerate(url.shortCode)}
-                            className="flex items-center gap-1.5 text-xs h-8 px-4"
-                          >
-                            {loading ? (
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            ) : (
-                              <QrCode className="h-3.5 w-3.5" />
-                            )}
-                            Generate QR
-                          </Button>
-                        </>
-                      )}
+                    <div className="flex max-w-[190px] flex-col items-center gap-3 text-center">
+                      <span className="ui-icon-tile size-10">
+                        <QrIcon className="size-5" aria-hidden />
+                      </span>
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        {isExpired
+                          ? "QR unavailable because this link expired."
+                          : !isActive
+                            ? "Resume this link to use its QR code."
+                            : "No QR code generated yet."}
+                      </p>
                     </div>
                   )}
                 </div>
 
-                {/* Footer: URLs */}
-                <div className="px-4 py-3 space-y-1 border-t border-border/50 bg-muted/20">
-                  <a
-                    href={url.shortUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-xs font-medium text-foreground hover:text-primary hover:underline transition-colors truncate"
-                  >
-                    {url.shortUrl}
-                    <ExternalLink className="h-2.5 w-2.5 shrink-0 text-muted-foreground" />
-                  </a>
-                  <p
-                    className="text-[11px] text-muted-foreground truncate font-mono"
-                    title={url.originalUrl}
-                  >
-                    {url.originalUrl}
-                  </p>
+                {/* Bottom gutter: URLs + persistent accessible actions */}
+                <div className="px-2.5 pt-2.5 pb-1.5 space-y-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <a
+                      href={url.shortUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1 text-xs font-medium text-foreground hover:text-brand-ink hover:underline transition-colors truncate"
+                    >
+                      <span className="truncate">{url.shortUrl}</span>
+                      <ExternalLinkSquareIcon className="size-2.5 shrink-0 text-muted-foreground" aria-hidden />
+                    </a>
+                    <p
+                      className="text-[11px] text-muted-foreground truncate"
+                      title={url.originalUrl}
+                    >
+                      {url.originalUrl}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    {!isActive ? (
+                      <Link
+                        to={`/dashboard/analytics/${url.shortCode}`}
+                        className="ui-btn-light inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[8px] text-[13px] font-medium @xl:h-8"
+                      >
+                        <GraphBarLineIcon className="size-3.5" aria-hidden />
+                        Analytics
+                      </Link>
+                    ) : hasQr ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleDownload(url.shortUrl, url.shortCode)}
+                        className="h-10 flex-1 @xl:h-8"
+                      >
+                        <DownloadDownIcon aria-hidden />
+                        Download
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        disabled={loading}
+                        onClick={() => handleGenerate(url.shortCode)}
+                        className="h-10 flex-1 @xl:h-8"
+                      >
+                        {loading ? <RefreshIcon className="animate-spin" aria-hidden /> : <QrIcon aria-hidden />}
+                        Generate QR
+                      </Button>
+                    )}
+                    {hasQr && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-10 hover:text-destructive @xl:h-8"
+                        onClick={() => handleRevoke(url.shortCode)}
+                        disabled={loading}
+                      >
+                        {loading ? <RefreshIcon className="animate-spin" aria-hidden /> : <DeleteDustbin01Icon aria-hidden />}
+                        Revoke
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             )

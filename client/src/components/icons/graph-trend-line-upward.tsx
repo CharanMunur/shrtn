@@ -1,0 +1,7 @@
+export function GraphTrendLineUpwardIcon(props: React.JSX.IntrinsicElements["svg"]) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21H7c-2.209 0-4-1.791-4-4V3m4 11 .61-1.83c.745-2.236 3.92-2.199 4.612.053.643 2.088 3.504 2.325 4.481.37l2.463-4.925m0 0c.12.06.22.16.28.291.435.962.75 1.975.938 3.016m-1.218-3.307c-.124-.062-.265-.08-.4-.05c-1.032.228-2.032.58-2.979 1.05" fill="none" />
+    </svg>
+  )
+}

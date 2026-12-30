@@ -1,0 +1,7 @@
+export function BotIcon(props: React.JSX.IntrinsicElements["svg"]) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 2v5m0 0h-2c-1.861 0-2.792 0-3.545.245c-1.522.495-2.715 1.688-3.21 3.21C3 11.208 3 12.139 3 14s0 2.792.245 3.545c.495 1.522 1.688 2.715 3.21 3.21C7.208 21 8.139 21 10 21h4c1.861 0 2.792 0 3.545-.245c1.522-.495 2.715-1.688 3.21-3.21C21 16.792 21 15.861 21 14s0-2.792-.245-3.545c-.495-1.522-1.688-2.715-3.21-3.21C16.792 7 15.861 7 14 7zm-3 7c-.552 0-1-.448-1-1 0-.552.448-1 1-1c.552 0 1 .448 1 1 0 .552-.448 1-1 1Zm6 0c-.552 0-1-.448-1-1 0-.552.448-1 1-1c.552 0 1 .448 1 1 0 .552-.448 1-1 1Z" fill="none" />
+    </svg>
+  )
+}

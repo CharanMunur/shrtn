@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
-import { QrCode } from "lucide-react"
+import { QrIcon } from "@/components/icons"
 
 interface QrCodeDialogProps {
   isOpen: boolean
@@ -13,31 +13,43 @@ interface QrCodeDialogProps {
 export function QrCodeDialog({ isOpen, onClose, qrCodeUrl, qrCodeCode, onDownload }: QrCodeDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="sm:max-w-xs p-5 rounded-sm">
-        <DialogHeader className="space-y-1">
-          <DialogTitle className="flex items-center gap-2 text-base font-semibold">
-            <QrCode className="h-5 w-5 text-primary" />
-            Link QR Code
+      <DialogContent className="sm:max-w-xs">
+        <DialogHeader className="gap-1.5">
+          <DialogTitle className="flex items-center gap-2.5 text-base font-semibold">
+            <span className="ui-icon-tile size-8 shrink-0">
+              <QrIcon className="size-4" aria-hidden />
+            </span>
+            Link QR code
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Scan the QR code to visit: <code className="text-primary font-mono font-bold">/{qrCodeCode}</code>
+            Scan to visit{" "}
+            <span className="wrap-anywhere font-semibold tracking-[-0.01em] text-foreground">/{qrCodeCode}</span>
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col items-center justify-center py-4 bg-muted/20 rounded-sm border border-border/55 my-2">
-          {qrCodeUrl && (
-            <img
-              src={`${qrCodeUrl}?format=qr`}
-              alt={`QR Code for /${qrCodeCode}`}
-              className="h-44 w-44 bg-white p-2 border border-border shadow-xs"
-            />
-          )}
+        <div className="ui-shell">
+          <div className="ui-panel flex items-center justify-center p-5 bg-white">
+            {qrCodeUrl && (
+              <img
+                src={`${qrCodeUrl}?format=qr`}
+                alt={`QR Code for /${qrCodeCode}`}
+                className="aspect-square w-44 max-w-full rounded-[6px]"
+              />
+            )}
+          </div>
+          <div className="flex items-center justify-between px-2.5 pt-2 pb-1 text-[11px] text-muted-foreground">
+            <span className="tracking-[-0.01em] truncate">shrtn.fun/{qrCodeCode}</span>
+            <span className="ui-pill-active py-0.5 px-2">
+              <span className="ui-status-dot" />
+              Ready
+            </span>
+          </div>
         </div>
-        <DialogFooter className="flex gap-2 sm:justify-between pt-2">
-          <Button variant="outline" size="sm" onClick={onClose} className="rounded-sm w-full sm:w-auto text-xs cursor-pointer">
+        <DialogFooter className="flex gap-2 sm:justify-end">
+          <Button variant="outline" size="sm" onClick={onClose} className="w-full sm:w-auto">
             Close
           </Button>
-          <Button size="sm" onClick={onDownload} className="rounded-sm w-full sm:w-auto text-xs cursor-pointer flex items-center justify-center gap-1.5">
-            Download
+          <Button size="sm" onClick={onDownload} className="w-full sm:w-auto">
+            Download PNG
           </Button>
         </DialogFooter>
       </DialogContent>

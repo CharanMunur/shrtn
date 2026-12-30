@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, memo } from "react"
+import { PlusIcon, MinusIcon, RefreshIcon } from "@/components/icons"
 import { getCountryCode } from "@/lib/icons"
 import worldMapSvg from "@/assets/worldLow.svg?raw"
 
@@ -269,28 +270,28 @@ const SvgContainer = memo(
 
         const htmlEl = el as SVGPathElement
 
-        // Highlight based on analytics clicks count
+        // Highlight based on analytics clicks count using Askwell blue (#155dfc)
         if (clicks > 0) {
           const intensity = clicks / maxClicks
-          const fillColor = `rgba(59, 130, 246, ${0.15 + intensity * 0.65})`
-          const strokeColor = "rgba(59, 130, 246, 0.9)"
-          
+          const fillColor = `rgba(21, 93, 252, ${0.22 + intensity * 0.65})`
+          const strokeColor = "rgba(21, 93, 252, 0.85)"
+
           el.setAttribute("fill", fillColor)
           el.setAttribute("stroke", strokeColor)
           el.setAttribute("stroke-width", "0.75")
-          
+
           htmlEl.style.fill = fillColor
           htmlEl.style.stroke = strokeColor
           htmlEl.style.cursor = "pointer"
           htmlEl.style.transition = "fill 0.15s ease, stroke 0.15s ease"
         } else {
-          const fillColor = "rgba(107, 114, 128, 0.08)"
-          const strokeColor = "rgba(107, 114, 128, 0.25)"
-          
+          const fillColor = "rgba(128, 132, 148, 0.11)"
+          const strokeColor = "rgba(128, 132, 148, 0.28)"
+
           el.setAttribute("fill", fillColor)
           el.setAttribute("stroke", strokeColor)
           el.setAttribute("stroke-width", "0.5")
-          
+
           htmlEl.style.fill = fillColor
           htmlEl.style.stroke = strokeColor
           htmlEl.style.transition = "fill 0.15s ease"
@@ -314,10 +315,10 @@ const SvgContainer = memo(
           })
 
           if (clicks > 0) {
-            htmlEl.style.fill = "rgba(59, 130, 246, 0.95)"
-            htmlEl.style.stroke = "rgba(96, 165, 250, 1)"
+            htmlEl.style.fill = "rgba(21, 93, 252, 0.95)"
+            htmlEl.style.stroke = "rgba(84, 162, 255, 1)"
           } else {
-            htmlEl.style.fill = "rgba(107, 114, 128, 0.15)"
+            htmlEl.style.fill = "rgba(128, 128, 128, 0.2)"
           }
         }
 
@@ -334,12 +335,12 @@ const SvgContainer = memo(
           setHoveredCountry(null)
           if (clicks > 0) {
             const intensity = clicks / maxClicks
-            const fillColor = `rgba(59, 130, 246, ${0.15 + intensity * 0.65})`
+            const fillColor = `rgba(21, 93, 252, ${0.22 + intensity * 0.65})`
             htmlEl.style.fill = fillColor
-            htmlEl.style.stroke = "rgba(59, 130, 246, 0.9)"
+            htmlEl.style.stroke = "rgba(21, 93, 252, 0.85)"
           } else {
-            htmlEl.style.fill = "rgba(107, 114, 128, 0.08)"
-            htmlEl.style.stroke = "rgba(107, 114, 128, 0.25)"
+            htmlEl.style.fill = "rgba(128, 132, 148, 0.11)"
+            htmlEl.style.stroke = "rgba(128, 132, 148, 0.28)"
           }
         }
 
@@ -367,31 +368,37 @@ const SvgContainer = memo(
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerUp}
-          className="w-full h-full flex items-center justify-center bg-card py-4"
+          className="w-full h-full flex items-center justify-center bg-panel py-4"
         />
 
         {/* Zoom / Pan Controls Overlay */}
-        <div className="absolute bottom-4 right-4 flex flex-col gap-1 z-10 select-none">
+        <div className="absolute bottom-3.5 right-3.5 flex flex-col gap-1.5 z-10 select-none">
           <button
+            type="button"
             onClick={zoomIn}
-            className="w-8 h-8 rounded-sm border border-border bg-popover/90 text-popover-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors text-lg font-semibold flex items-center justify-center cursor-pointer select-none"
-            title="Zoom In"
+            aria-label="Zoom in"
+            className="ui-btn-light size-8 rounded-[9px] flex items-center justify-center cursor-pointer select-none"
+            title="Zoom in"
           >
-            +
+            <PlusIcon className="size-3.5" aria-hidden />
           </button>
           <button
+            type="button"
             onClick={zoomOut}
-            className="w-8 h-8 rounded-sm border border-border bg-popover/90 text-popover-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors text-lg font-semibold flex items-center justify-center cursor-pointer select-none"
-            title="Zoom Out"
+            aria-label="Zoom out"
+            className="ui-btn-light size-8 rounded-[9px] flex items-center justify-center cursor-pointer select-none"
+            title="Zoom out"
           >
-            -
+            <MinusIcon className="size-3.5" aria-hidden />
           </button>
           <button
+            type="button"
             onClick={resetZoomPan}
-            className="w-8 h-8 rounded-sm border border-border bg-popover/90 text-popover-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors text-sm flex items-center justify-center cursor-pointer select-none"
-            title="Reset View"
+            aria-label="Reset map view"
+            className="ui-btn-light size-8 rounded-[9px] flex items-center justify-center cursor-pointer select-none"
+            title="Reset view"
           >
-            ⟲
+            <RefreshIcon className="size-3.5" aria-hidden />
           </button>
         </div>
       </div>
@@ -427,19 +434,19 @@ export function WorldMap({ countryBreakdown }: WorldMapProps) {
       {/* Floating map tooltip matching Recharts popover style */}
       {hoveredCountry && (
         <div
-          className="absolute z-10 pointer-events-none bg-popover/95 backdrop-blur-xs border border-border shadow-md rounded-lg p-2 min-w-[120px] animate-in fade-in zoom-in-95 duration-100 flex flex-col text-left"
+          className="absolute z-10 pointer-events-none bg-popover/95 backdrop-blur-xs border border-panel-border shadow-md rounded-[10px] px-2.5 py-2 min-w-[128px] animate-in fade-in zoom-in-95 duration-100 flex flex-col text-left"
           style={{
             left: `${hoveredCountry.x}px`,
             top: `${hoveredCountry.y}px`,
           }}
         >
-          <div className="text-[10px] font-medium text-muted-foreground leading-none mb-1">
+          <div className="text-[11px] font-medium text-muted-foreground leading-none mb-1.5">
             {hoveredCountry.name}
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-foreground mt-1 leading-none">
-            <div className="h-2 w-2 rounded-full bg-primary shrink-0" />
+          <div className="flex items-center gap-1.5 text-xs text-foreground leading-none">
+            <div className="size-2 rounded-full bg-brand shrink-0" />
             <span className="text-muted-foreground">Visitors</span>
-            <span className="font-semibold text-foreground ml-auto pl-4">
+            <span className="font-semibold text-foreground ml-auto pl-4 tabular-nums">
               {hoveredCountry.clicks.toLocaleString()}
             </span>
           </div>

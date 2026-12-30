@@ -2,14 +2,13 @@ import { useEffect } from "react"
 import { useParams, useSearchParams, useNavigate } from "react-router-dom"
 import { useAuth } from "@/providers/auth-provider"
 import { requestJson } from "@/lib/api"
-import { Loader2 } from "lucide-react"
+import { RefreshIcon } from "@/components/icons"
+import { notifySignedIn } from "@/lib/auth-notification"
 
 interface AuthResponse {
   token: string
   message?: string
 }
-
-import { toast } from "sonner"
 
 const globalExchangedCodes = new Set<string>()
 
@@ -19,6 +18,7 @@ export function OAuthCallback() {
   const navigate = useNavigate()
   const { loginWithToken } = useAuth()
   const code = searchParams.get("code")
+  const providerName = provider === "github" ? "GitHub" : provider === "google" ? "Google" : null
 
   useEffect(() => {
     if (!code || !provider) {
@@ -52,7 +52,7 @@ export function OAuthCallback() {
         const email = payload.sub || ""
 
         loginWithToken(response.token, email)
-        toast.success(`Successfully signed in via ${provider.toUpperCase()}!`)
+        notifySignedIn()
         navigate("/dashboard", { replace: true })
       } catch (err: any) {
         console.error("OAuth callback exchange error:", err)
@@ -64,9 +64,12 @@ export function OAuthCallback() {
   }, [code, provider, navigate, loginWithToken])
 
   return (
-    <div className="flex h-screen w-screen flex-col items-center justify-center bg-background text-muted-foreground gap-3">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <span className="text-sm font-medium">Completing secure sign-in...</span>
-    </div>
+    <main className="flex min-h-svh flex-col items-center justify-center gap-5 bg-background px-5 text-center">
+      <img src="/logo.svg" alt="Shrtn" className="h-6 w-auto dark:invert" />
+      <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+        <RefreshIcon className="size-4 motion-safe:animate-spin" aria-hidden />
+        {providerName ? `Signing in with ${providerName}…` : "Signing in…"}
+      </p>
+    </main>
   )
 }

@@ -1,25 +1,25 @@
 import { useEffect, useState, useCallback, useMemo } from "react"
 import {
-  Copy,
-  ExternalLink,
-  Trash2,
-  BarChart2,
-  Loader2,
-  RefreshCw,
-  Link2,
-  CheckCircle2,
-  Clock,
-  QrCode,
-  Search,
-  MousePointerClick,
-  Info,
-  Download,
-  FileSpreadsheet,
-  FileJson,
-  Calendar,
-  Lock,
-  Flame,
-} from "lucide-react"
+  CopyIcon,
+  CopyCopiedIcon,
+  ExternalLinkSquareIcon,
+  DeleteDustbin01Icon,
+  GraphBarLineIcon,
+  RefreshIcon,
+  LinkSlantIcon,
+  CheckTickCircleIcon,
+  ClockIcon,
+  QrIcon,
+  SearchIcon,
+  GraphTrendLineIcon,
+  InformationCircleIcon,
+  DownloadDownIcon,
+  FileIcon,
+  CodeIcon,
+  CalendarIcon,
+  LockCloseIcon,
+  FireIcon,
+} from "@/components/icons"
 import { Switch } from "@/components/ui/switch"
 import { useAuth } from "@/providers/auth-provider"
 import { getUserUrls, toggleUrl, deleteUrl } from "@/lib/urls-api"
@@ -220,6 +220,8 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
     }).length
   }, [urls])
 
+  const expiredCount = urls.filter((url) => url.expiresAt && new Date(url.expiresAt) < new Date()).length
+
   const totalClicks = useMemo(() => {
     return urls.reduce((sum, u) => sum + u.totalClicks, 0)
   }, [urls])
@@ -247,7 +249,7 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-3 text-muted-foreground">
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <RefreshIcon className="h-8 w-8 animate-spin" aria-hidden />
         <span className="text-sm">Loading your links…</span>
       </div>
     )
@@ -256,70 +258,76 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
   return (
     <div className="space-y-6 py-8">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
+      <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">My Links</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">
+            My links
+          </h1>
           <p className="mt-1 text-muted-foreground text-sm">
             Manage, search, and monitor all your shortened URLs.
           </p>
         </div>
         <div className="flex items-center gap-2">
           {urls.length > 0 && (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => exportAllLinksData(urls, "csv")}
-              className="flex items-center gap-1.5 rounded-sm border border-border/60 bg-card px-3 py-2 text-sm font-medium hover:bg-muted transition-colors cursor-pointer"
               title="Download all links data as CSV"
             >
-              <Download className="h-3.5 w-3.5" />
+              <DownloadDownIcon className="size-3.5" aria-hidden />
               Export CSV
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            onClick={load}
-            className="flex items-center gap-1.5 rounded-sm border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-muted transition-colors cursor-pointer"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
+          <Button variant="outline" size="sm" onClick={load}>
+            <RefreshIcon className="size-3.5" aria-hidden />
             Refresh
-          </button>
+          </Button>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-sm bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
+        <div className="rounded-[12px] bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
 
       {/* Summary Stat Strip */}
       {urls.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-sm border border-border/60 bg-card p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">Total Links</p>
-              <p className="text-2xl font-bold tabular-nums text-foreground mt-1">{urls.length}</p>
+        <div className="ui-shell-lg">
+          <div className="grid grid-cols-3 gap-1.5">
+            <div className="ui-panel min-w-0 p-2.5 @xl:p-4 flex flex-col-reverse @xl:flex-row @xl:items-center justify-between gap-2">
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Total links</p>
+                <p className="text-xl @xl:text-[26px] leading-none wrap-anywhere font-semibold tracking-[-0.03em] tabular-nums text-foreground mt-2">
+                  {urls.length}
+                </p>
+              </div>
+              <span className="ui-icon-tile size-7 @xl:size-9 shrink-0">
+                <LinkSlantIcon className="size-4" aria-hidden />
+              </span>
             </div>
-            <div className="p-2.5 rounded-sm bg-muted text-muted-foreground">
-              <Link2 className="h-5 w-5" />
+            <div className="ui-panel min-w-0 p-2.5 @xl:p-4 flex flex-col-reverse @xl:flex-row @xl:items-center justify-between gap-2">
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Active links</p>
+                <p className="text-xl @xl:text-[26px] leading-none wrap-anywhere font-semibold tracking-[-0.03em] tabular-nums text-foreground mt-2">
+                  {activeCount}
+                </p>
+              </div>
+              <span className="ui-icon-tile size-7 @xl:size-9 shrink-0">
+                <CheckTickCircleIcon className="size-4" aria-hidden />
+              </span>
             </div>
-          </div>
-          <div className="rounded-sm border border-border/60 bg-card p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">Active Links</p>
-              <p className="text-2xl font-bold tabular-nums text-foreground mt-1">{activeCount}</p>
-            </div>
-            <div className="p-2.5 rounded-sm bg-green-500/10 text-green-500 border border-green-500/20">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-          </div>
-          <div className="rounded-sm border border-border/60 bg-card p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">Total Clicks</p>
-              <p className="text-2xl font-bold tabular-nums text-foreground mt-1">{totalClicks.toLocaleString()}</p>
-            </div>
-            <div className="p-2.5 rounded-sm bg-muted text-muted-foreground">
-              <MousePointerClick className="h-5 w-5" />
+            <div className="ui-panel min-w-0 p-2.5 @xl:p-4 flex flex-col-reverse @xl:flex-row @xl:items-center justify-between gap-2">
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Total clicks</p>
+                <p className="text-xl @xl:text-[26px] leading-none wrap-anywhere font-semibold tracking-[-0.03em] tabular-nums text-foreground mt-2">
+                  {totalClicks.toLocaleString()}
+                </p>
+              </div>
+              <span className="ui-icon-tile size-7 @xl:size-9 shrink-0">
+                <GraphTrendLineIcon className="size-4" aria-hidden />
+              </span>
             </div>
           </div>
         </div>
@@ -327,362 +335,214 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
 
       {/* Controls: Search and Filter Tabs */}
       {urls.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="relative flex-1 sm:max-w-xs">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <div className="flex flex-col @xl:flex-row items-stretch @xl:items-center justify-between gap-3">
+          <div className="relative min-w-0 flex-1 @xl:max-w-xs">
+            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" aria-hidden />
             <Input
               type="text"
-              placeholder="Search code or URL..."
+              aria-label="Search links"
+              placeholder="Search code or URL…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 text-xs bg-card border-border/60 h-9 rounded-sm"
+              className="pl-9 text-base @xl:text-sm h-11 @xl:h-10"
             />
           </div>
 
-          <div className="flex items-center bg-muted/40 p-1 rounded-sm border border-border/50 self-start sm:self-auto">
-            <button
-              onClick={() => setStatusFilter("all")}
-              className={`px-3 py-1 text-xs font-medium rounded-sm transition-all cursor-pointer ${
-                statusFilter === "all"
-                  ? "bg-card text-foreground shadow-2xs font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              All ({urls.length})
-            </button>
-            <button
-              onClick={() => setStatusFilter("active")}
-              className={`px-3 py-1 text-xs font-medium rounded-sm transition-all cursor-pointer ${
-                statusFilter === "active"
-                  ? "bg-card text-foreground shadow-2xs font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Active ({activeCount})
-            </button>
-            <button
-              onClick={() => setStatusFilter("expired")}
-              className={`px-3 py-1 text-xs font-medium rounded-sm transition-all cursor-pointer ${
-                statusFilter === "expired"
-                  ? "bg-card text-foreground shadow-2xs font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Expired ({urls.length - activeCount})
-            </button>
+          <div className="flex items-center bg-shell p-1 rounded-[12px] border border-shell-border shadow-[inset_0_1px_0_var(--shell-highlight)] @xl:self-auto">
+            {(
+              [
+                { id: "all", label: `All (${urls.length})` },
+                { id: "active", label: `Active (${activeCount})` },
+                { id: "expired", label: `Expired (${expiredCount})` },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStatusFilter(opt.id)}
+                className={`flex-1 @xl:flex-none px-1 @xl:px-3 py-2 @xl:py-1.5 text-xs font-medium rounded-[8px] border transition-[background-color,border-color,color,box-shadow] duration-150 cursor-pointer tabular-nums ${
+                  statusFilter === opt.id
+                    ? "bg-panel border-panel-border text-foreground shadow-[inset_0_1px_0_var(--shell-highlight),0_1px_2px_rgb(32_33_39/0.05)]"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
       )}
 
       {urls.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-border py-20 gap-3 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-            <Link2 className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <div>
-            <p className="font-medium text-foreground">No links yet</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Shorten your first URL to see it here.
-            </p>
+        <div className="ui-shell-lg">
+          <div className="ui-panel-lg flex flex-col items-center justify-center py-20 gap-3 text-center">
+            <span className="ui-icon-tile size-12">
+              <LinkSlantIcon className="size-5" aria-hidden />
+            </span>
+            <div>
+              <p className="font-semibold text-foreground">No links yet</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Shorten your first URL to see it here.
+              </p>
+            </div>
           </div>
         </div>
       ) : filteredUrls.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-sm border border-border bg-card py-16 gap-2 text-center">
-          <Search className="h-6 w-6 text-muted-foreground opacity-40" />
-          <p className="text-sm font-medium text-foreground">No links match your filter</p>
-          <p className="text-xs text-muted-foreground">Try searching for a different code or URL.</p>
+        <div className="ui-shell-lg">
+          <div className="ui-panel-lg flex flex-col items-center justify-center py-16 gap-2 text-center">
+            <SearchIcon className="size-6 text-muted-foreground opacity-50" aria-hidden />
+            <p className="text-sm font-medium text-foreground">No links match your filter</p>
+            <p className="text-xs text-muted-foreground">Try searching for a different code or URL.</p>
+          </div>
         </div>
       ) : (
-        <div className="rounded-sm border border-border/60 bg-card overflow-hidden shadow-xs">
-          {/* Table header - desktop only */}
-          <div className="hidden md:grid md:grid-cols-[1fr_6rem_7.5rem_7.5rem_10rem] gap-4 px-5 py-3 border-b border-border bg-muted/30 text-xs font-semibold text-muted-foreground">
-            <div>Link Details</div>
-            <div className="text-right">Clicks</div>
-            <div className="text-center">Status</div>
-            <div>Expires</div>
-            <div className="text-right">Actions</div>
-          </div>
+        <div className="ui-shell-lg">
+          <div className="ui-panel-lg overflow-hidden">
+            {/* Table header - desktop only */}
+            <div className="hidden @min-[840px]:grid @min-[840px]:grid-cols-[minmax(0,1fr)_5rem_8rem_7rem_13rem] gap-4 px-5 py-3 border-b border-border bg-muted/30 text-xs font-medium text-muted-foreground">
+              <div>Link details</div>
+              <div className="text-right">Clicks</div>
+              <div className="text-center">Status</div>
+              <div>Expires</div>
+              <div className="text-right">Actions</div>
+            </div>
 
-          {/* Rows */}
-          <div className="divide-y divide-border/60">
-            {filteredUrls.map((url, i) => {
-              const isExpired = url.expiresAt && new Date(url.expiresAt) < new Date()
-              const isActive = url.isActive && !isExpired
+            {/* Rows */}
+            <div className="divide-y divide-border">
+              {filteredUrls.map((url, i) => {
+                const isExpired = url.expiresAt && new Date(url.expiresAt) < new Date()
+                const isActive = url.isActive && !isExpired
 
-              return (
-                <div
-                  key={`${url.shortUrl || url.shortCode || "link"}-${i}`}
-                  className="flex flex-col md:grid md:grid-cols-[1fr_6rem_7.5rem_7.5rem_10rem] gap-4 px-4 py-4 md:px-5 md:py-3.5 items-stretch md:items-center hover:bg-muted/15 transition-colors"
-                >
-                  {/* MOBILE CARD VIEW */}
-                  <div className="md:hidden flex flex-col gap-3 w-full">
-                    <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-mono font-bold text-primary">
-                          /{url.shortCode || "—"}
-                        </span>
+                return (
+                  <div
+                    key={`${url.shortUrl || url.shortCode || "link"}-${i}`}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-3 @min-[840px]:grid-cols-[minmax(0,1fr)_5rem_8rem_7rem_13rem] @min-[840px]:gap-4 @min-[840px]:px-5 @min-[840px]:py-3.5 hover:bg-muted/25 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <a
+                          href={url.shortUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={url.shortUrl}
+                          className="inline-flex max-w-full items-center gap-1 text-sm font-semibold tracking-[-0.01em] hover:underline"
+                        >
+                          <span className="truncate">/{url.shortCode || "—"}</span>
+                          <ExternalLinkSquareIcon className="size-3 shrink-0 text-muted-foreground @min-[840px]:hidden" aria-hidden />
+                        </a>
                         {url.isPasswordProtected && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-amber-500/10 text-amber-500 border border-amber-500/20 text-[10px] font-medium" title="Password protected">
-                            <Lock className="h-3 w-3" />
+                          <span className="ui-pill-muted py-0.5 px-2 text-[10px]" title="Password protected">
+                            <LockCloseIcon className="size-2.5" aria-hidden />
                             Protected
                           </span>
                         )}
                         {url.maxClicks != null && url.maxClicks > 0 && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-orange-500/10 text-orange-500 border border-orange-500/20 text-[10px] font-medium" title={`Auto-destructs after ${url.maxClicks} clicks`}>
-                            <Flame className="h-3 w-3" />
-                            {url.totalClicks} / {url.maxClicks}
+                          <span className="ui-pill-muted max-w-full py-0.5 px-2 text-[10px] tabular-nums" title={`Click limit of ${url.maxClicks}`}>
+                            <FireIcon className="size-2.5" aria-hidden />
+                            <span className="truncate">{url.totalClicks} / {url.maxClicks}</span>
                           </span>
                         )}
                       </div>
-                      
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          checked={isActive}
-                          onCheckedChange={() => handleToggle(url)}
-                          disabled={togglingUrl === url.shortUrl || !!isExpired || !url.shortCode}
-                          aria-label="Toggle URL active status"
-                        />
-                        {togglingUrl === url.shortUrl ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-                        ) : isActive ? (
-                          <span className="text-xs font-semibold text-green-500">
-                            Active
-                          </span>
-                        ) : (
-                          <span className="text-xs font-medium text-muted-foreground">
-                            {isExpired ? "Expired" : "Disabled"}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <a
-                        href={url.shortUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-mono font-semibold text-primary hover:underline flex items-center gap-1"
-                      >
-                        {url.shortUrl}
-                        <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
-                      </a>
-
                       {url.originalUrl && (
-                        <p className="text-xs text-muted-foreground font-mono truncate max-w-full">
-                          {url.originalUrl}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between bg-muted/30 px-3 py-2 rounded-sm text-xs">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-muted-foreground">Clicks:</span>
-                        <span className="font-semibold text-foreground tabular-nums">{url.totalClicks.toLocaleString()}</span>
-                      </div>
-
-                      <div className="flex items-center gap-1 text-muted-foreground">
-                        <Clock className="h-3.5 w-3.5 shrink-0" />
-                        <span>
-                          {url.expiresAt
-                            ? isExpired
-                              ? <span className="text-destructive font-medium">Expired</span>
-                              : formatRelativeTime(url.expiresAt)
-                            : "Never"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-end gap-1 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => setDetailsLink(url)}
-                        className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-sm hover:bg-muted border border-border/50 cursor-pointer"
-                      >
-                        <Info className="h-3.5 w-3.5" />
-                        Details
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onViewAnalytics(url.shortCode)}
-                        className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-sm hover:bg-muted border border-border/50 cursor-pointer"
-                      >
-                        <BarChart2 className="h-3.5 w-3.5" />
-                        Analytics
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setQrCodeUrl(url.shortUrl)
-                          setQrCodeCode(url.shortCode)
-                        }}
-                        className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-sm hover:bg-muted border border-border/50 cursor-pointer"
-                      >
-                        <QrCode className="h-3.5 w-3.5" />
-                        QR Code
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(url.shortUrl)}
-                        className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-sm hover:bg-muted border border-border/50 cursor-pointer"
-                      >
-                        {copiedUrl === url.shortUrl ? (
-                          <>
-                            <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
-                            Copied
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            Copy
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteUrl(url.shortUrl)}
-                        className="flex items-center gap-1 text-xs font-medium text-destructive hover:bg-destructive/10 px-2.5 py-1.5 rounded-sm border border-destructive/20 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* DESKTOP TABLE ROW VIEW */}
-                  {/* Link Details: Shortcode + Destination Stack */}
-                  <div className="hidden md:block min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-primary">
-                        /{url.shortCode || "—"}
-                      </span>
-                      {url.isPasswordProtected && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-amber-500/10 text-amber-500 border border-amber-500/20 text-[10px] font-medium" title="Password protected">
-                          <Lock className="h-3 w-3" />
-                          Protected
-                        </span>
-                      )}
-                      {url.maxClicks != null && url.maxClicks > 0 && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-orange-500/10 text-orange-500 border border-orange-500/20 text-[10px] font-medium" title={`Auto-destructs after ${url.maxClicks} clicks`}>
-                          <Flame className="h-3 w-3" />
-                          {url.totalClicks} / {url.maxClicks}
-                        </span>
-                      )}
-                    </div>
-                    {url.originalUrl && (
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground font-mono mt-0.5 truncate">
                         <a
                           href={url.originalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="hover:text-foreground hover:underline truncate"
+                          title={url.originalUrl}
+                          className="mt-1 block truncate text-xs text-muted-foreground hover:text-foreground hover:underline"
                         >
                           {url.originalUrl}
                         </a>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Clicks */}
-                  <div className="hidden md:block text-right">
-                    <span className="text-sm font-semibold tabular-nums text-foreground">
-                      {url.totalClicks.toLocaleString()}
-                    </span>
-                  </div>
-
-                  {/* Status toggle field */}
-                  <div className="hidden md:flex justify-center items-center gap-2">
-                    <Switch
-                      checked={isActive}
-                      onCheckedChange={() => handleToggle(url)}
-                      disabled={togglingUrl === url.shortUrl || !!isExpired || !url.shortCode}
-                      aria-label="Toggle URL active status"
-                    />
-                    {togglingUrl === url.shortUrl ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-                    ) : isActive ? (
-                      <span className="text-xs font-semibold text-green-500">
-                        Active
-                      </span>
-                    ) : (
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {isExpired ? "Expired" : "Off"}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Expiry */}
-                  <div className="hidden md:flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap">
-                    <Clock className="h-3 w-3 shrink-0" />
-                    {url.expiresAt
-                      ? isExpired
-                        ? <span className="text-destructive font-medium">Expired</span>
-                        : formatRelativeTime(url.expiresAt)
-                      : "Never"}
-                  </div>
-
-                  {/* Actions */}
-                  <div className="hidden md:flex items-center justify-end gap-1">
-                    <IconBtn title="Link Details & Dates" onClick={() => setDetailsLink(url)}>
-                      <Info className="h-4 w-4" />
-                    </IconBtn>
-
-                    <IconBtn title="View analytics" onClick={() => onViewAnalytics(url.shortCode)}>
-                      <BarChart2 className="h-4 w-4" />
-                    </IconBtn>
-
-                    <IconBtn title="Copy short URL" onClick={() => handleCopy(url.shortUrl)}>
-                      {copiedUrl === url.shortUrl ? (
-                        <CheckCircle2 className="h-4 w-4 text-green-500" />
-                      ) : (
-                        <Copy className="h-4 w-4" />
                       )}
-                    </IconBtn>
+                    </div>
 
-                    <IconBtn
-                      title="QR Code"
-                      onClick={() => {
-                        setQrCodeUrl(url.shortUrl)
-                        setQrCodeCode(url.shortCode)
-                      }}
-                    >
-                      <QrCode className="h-4 w-4" />
-                    </IconBtn>
+                    <div className="min-w-0 text-xs tabular-nums wrap-anywhere @min-[840px]:text-right">
+                      <span className="font-semibold @min-[840px]:text-sm">{url.totalClicks.toLocaleString()}</span>
+                      <span className="text-muted-foreground @min-[840px]:hidden"> {url.totalClicks === 1 ? "click" : "clicks"}</span>
+                    </div>
 
-                    <a
-                      href={url.shortUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Open link"
-                      className="flex h-8 w-8 items-center justify-center rounded-sm hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
+                    <div className="col-start-2 row-start-1 flex items-center justify-end gap-2 @min-[840px]:col-auto @min-[840px]:row-auto @min-[840px]:justify-center">
+                      {togglingUrl === url.shortUrl ? (
+                        <RefreshIcon className="size-3.5 animate-spin text-muted-foreground" aria-hidden />
+                      ) : (
+                        <span className={isActive ? "ui-pill-active" : isExpired ? "ui-pill-warning" : "ui-pill-muted"}>
+                          {isActive ? "Active" : isExpired ? "Expired" : "Paused"}
+                        </span>
+                      )}
+                      <Switch
+                        checked={isActive}
+                        onCheckedChange={() => handleToggle(url)}
+                        disabled={togglingUrl === url.shortUrl || !!isExpired || !url.shortCode}
+                        aria-label={`Toggle /${url.shortCode} active status`}
+                      />
+                    </div>
 
-                    <IconBtn
-                      title="Delete"
-                      onClick={() => setConfirmDeleteUrl(url.shortUrl)}
-                      className="hover:bg-destructive/15 hover:text-destructive transition-colors"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </IconBtn>
+                    <div className="flex items-center justify-end gap-1 text-xs text-muted-foreground tabular-nums @min-[840px]:justify-start" title={url.expiresAt ? formatDateTime(new Date(url.expiresAt)) : undefined}>
+                      <ClockIcon className="size-3 shrink-0" aria-hidden />
+                      {url.expiresAt ? formatRelativeTime(new Date(url.expiresAt)) : "Never"}
+                    </div>
+
+                    <div className="col-span-full grid grid-cols-5 items-center border-t border-border pt-1 @min-[840px]:col-auto @min-[840px]:flex @min-[840px]:justify-end @min-[840px]:gap-0.5 @min-[840px]:border-0 @min-[840px]:pt-0">
+                      <IconBtn title="Link details" label="Details" onClick={() => setDetailsLink(url)}>
+                        <InformationCircleIcon className="size-4" aria-hidden />
+                      </IconBtn>
+
+                      <IconBtn title="View analytics" label="Stats" onClick={() => onViewAnalytics(url.shortCode)}>
+                        <GraphBarLineIcon className="size-4" aria-hidden />
+                      </IconBtn>
+
+                      <IconBtn title="Copy short URL" label={copiedUrl === url.shortUrl ? "Copied" : "Copy"} onClick={() => handleCopy(url.shortUrl)}>
+                        {copiedUrl === url.shortUrl ? (
+                          <CopyCopiedIcon className="size-4 text-success" aria-hidden />
+                        ) : (
+                          <CopyIcon className="size-4" aria-hidden />
+                        )}
+                      </IconBtn>
+
+                      <IconBtn
+                        title="QR code" label="QR"
+                        onClick={() => {
+                          setQrCodeUrl(url.shortUrl)
+                          setQrCodeCode(url.shortCode)
+                        }}
+                      >
+                        <QrIcon className="size-4" aria-hidden />
+                      </IconBtn>
+
+                      <a
+                        href={url.shortUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open link"
+                        aria-label="Open link"
+                        className="hidden @min-[840px]:flex size-8 items-center justify-center rounded-[8px] hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+                      >
+                        <ExternalLinkSquareIcon className="size-4" aria-hidden />
+                      </a>
+
+                      <IconBtn
+                        title="Delete" label="Delete"
+                        onClick={() => setConfirmDeleteUrl(url.shortUrl)}
+                        className="hover:bg-destructive/12 hover:text-destructive"
+                      >
+                        <DeleteDustbin01Icon className="size-4" aria-hidden />
+                      </IconBtn>
+                    </div>
                   </div>
-                </div>
-              )
-            })}
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 pb-1 text-xs text-muted-foreground tabular-nums">
+            <span>
+              Showing {filteredUrls.length} of {urls.length} link{urls.length !== 1 ? "s" : ""}
+            </span>
+            <span>
+              {activeCount} active · {totalClicks.toLocaleString()} total clicks
+            </span>
           </div>
         </div>
-      )}
-
-      {urls.length > 0 && (
-        <p className="text-xs text-muted-foreground text-center">
-          Showing {filteredUrls.length} of {urls.length} link{urls.length !== 1 ? "s" : ""} ·{" "}
-          {activeCount} active ·{" "}
-          {totalClicks.toLocaleString()} total clicks
-        </p>
       )}
 
       {/* QR Code Dialog */}
@@ -720,7 +580,7 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
             >
               {deletingUrl ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  <RefreshIcon className="h-4 w-4 animate-spin mr-2" aria-hidden />
                   Deleting...
                 </>
               ) : (
@@ -735,8 +595,8 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
       <Dialog open={detailsLink !== null} onOpenChange={(open) => { if (!open) setDetailsLink(null) }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold font-mono">
-              <Link2 className="h-5 w-5 text-primary" />
+            <DialogTitle className="flex items-center gap-2 text-base font-semibold tracking-[-0.015em]">
+              <LinkSlantIcon className="h-5 w-5 text-foreground" aria-hidden />
               /{detailsLink?.shortCode} Details
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -745,124 +605,128 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
           </DialogHeader>
 
           {detailsLink && (
-            <div className="space-y-4 py-2">
-              <div className="rounded-sm border border-border/60 bg-muted/20 p-3 space-y-2">
-                <div>
-                  <span className="text-xs font-semibold text-muted-foreground block">Short URL</span>
-                  <div className="flex items-center justify-between gap-2 mt-0.5">
-                    <span className="text-xs font-mono font-semibold text-primary truncate">{detailsLink.shortUrl}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(detailsLink.shortUrl)}
-                      className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 shrink-0 cursor-pointer"
-                    >
-                      {copiedUrl === detailsLink.shortUrl ? <CheckCircle2 className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
-                      <span>{copiedUrl === detailsLink.shortUrl ? "Copied" : "Copy"}</span>
-                    </button>
+            <div className="space-y-3 py-1">
+              <div className="ui-shell">
+                <div className="ui-panel p-3.5 space-y-2.5">
+                  <div>
+                    <span className="text-[11px] font-medium text-muted-foreground block">Short URL</span>
+                    <div className="flex items-center justify-between gap-2 mt-0.5">
+                      <span className="text-xs font-semibold tracking-[-0.01em] text-foreground truncate">{detailsLink.shortUrl}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(detailsLink.shortUrl)}
+                        className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 shrink-0 cursor-pointer"
+                      >
+                        {copiedUrl === detailsLink.shortUrl ? <CopyCopiedIcon className="size-3.5 text-success" aria-hidden /> : <CopyIcon className="size-3.5" aria-hidden />}
+                        <span>{copiedUrl === detailsLink.shortUrl ? "Copied" : "Copy"}</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                {detailsLink.originalUrl && (
-                  <div className="pt-2 border-t border-border/40">
-                    <span className="text-xs font-semibold text-muted-foreground block">Destination URL</span>
-                    <a
-                      href={detailsLink.originalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-mono text-muted-foreground hover:text-foreground hover:underline truncate block mt-0.5"
-                    >
-                      {detailsLink.originalUrl}
-                    </a>
-                  </div>
-                )}
+                  {detailsLink.originalUrl && (
+                    <div className="pt-2.5 border-t border-border">
+                      <span className="text-[11px] font-medium text-muted-foreground block">Destination URL</span>
+                      <a
+                        href={detailsLink.originalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-muted-foreground hover:text-foreground hover:underline wrap-anywhere block mt-0.5"
+                      >
+                        {detailsLink.originalUrl}
+                      </a>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Metadata Grid */}
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="rounded-sm border border-border/60 bg-card p-3 space-y-1">
-                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <Calendar className="h-3.5 w-3.5" />
-                    <span className="font-semibold text-xs">Created Date</span>
+              <div className="ui-shell">
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-1.5 text-xs">
+                  <div className="ui-panel p-3 space-y-1">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <CalendarIcon className="size-3.5" aria-hidden />
+                      <span className="font-medium text-[11px]">Created</span>
+                    </div>
+                    <p className="font-medium text-foreground">
+                      {detailsLink.createdAt ? formatDateTime(new Date(detailsLink.createdAt)) : "—"}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {detailsLink.createdAt ? formatRelativeTime(new Date(detailsLink.createdAt)) : ""}
+                    </p>
                   </div>
-                  <p className="font-medium text-foreground">
-                    {detailsLink.createdAt ? formatDateTime(detailsLink.createdAt) : "—"}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {detailsLink.createdAt ? formatRelativeTime(detailsLink.createdAt) : ""}
-                  </p>
-                </div>
 
-                <div className="rounded-sm border border-border/60 bg-card p-3 space-y-1">
-                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <Clock className="h-3.5 w-3.5" />
-                    <span className="font-semibold text-xs">Expiry Date</span>
+                  <div className="ui-panel p-3 space-y-1">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <ClockIcon className="size-3.5" aria-hidden />
+                      <span className="font-medium text-[11px]">Expires</span>
+                    </div>
+                    <p className="font-medium text-foreground">
+                      {detailsLink.expiresAt ? formatDateTime(new Date(detailsLink.expiresAt)) : "Never"}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {detailsLink.expiresAt
+                        ? new Date(detailsLink.expiresAt) < new Date()
+                          ? "Expired"
+                          : formatRelativeTime(new Date(detailsLink.expiresAt))
+                        : "No expiration set"}
+                    </p>
                   </div>
-                  <p className="font-medium text-foreground">
-                    {detailsLink.expiresAt ? formatDateTime(detailsLink.expiresAt) : "Never"}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {detailsLink.expiresAt
-                      ? new Date(detailsLink.expiresAt) < new Date()
-                        ? "Expired"
-                        : formatRelativeTime(detailsLink.expiresAt)
-                      : "No expiration set"}
-                  </p>
-                </div>
 
-                <div className="rounded-sm border border-border/60 bg-card p-3 space-y-1">
-                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span className="font-semibold text-xs">Status</span>
+                  <div className="ui-panel p-3 space-y-1">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <CheckTickCircleIcon className="size-3.5" aria-hidden />
+                      <span className="font-medium text-[11px]">Status</span>
+                    </div>
+                    <p className="font-semibold">
+                      {detailsLink.expiresAt && new Date(detailsLink.expiresAt) < new Date() ? (
+                        <span className="text-muted-foreground">Expired</span>
+                      ) : detailsLink.isActive ? (
+                        <span className="text-foreground">Active</span>
+                      ) : (
+                        <span className="text-muted-foreground">Paused</span>
+                      )}
+                    </p>
                   </div>
-                  <p className="font-semibold">
-                    {detailsLink.expiresAt && new Date(detailsLink.expiresAt) < new Date() ? (
-                      <span className="text-destructive">Expired</span>
-                    ) : detailsLink.isActive ? (
-                      <span className="text-green-500">Active</span>
-                    ) : (
-                      <span className="text-muted-foreground">Disabled</span>
-                    )}
-                  </p>
-                </div>
 
-                <div className="rounded-sm border border-border/60 bg-card p-3 space-y-1">
-                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <MousePointerClick className="h-3.5 w-3.5" />
-                    <span className="font-semibold text-xs">Total Clicks</span>
+                  <div className="ui-panel p-3 space-y-1">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <GraphTrendLineIcon className="size-3.5" aria-hidden />
+                      <span className="font-medium text-[11px]">Total clicks</span>
+                    </div>
+                    <p className="font-semibold text-foreground text-sm tabular-nums">
+                      {detailsLink.totalClicks.toLocaleString()}
+                    </p>
                   </div>
-                  <p className="font-semibold text-foreground text-sm tabular-nums">
-                    {detailsLink.totalClicks.toLocaleString()}
-                  </p>
-                </div>
 
-                <div className="rounded-sm border border-border/60 bg-card p-3 space-y-1">
-                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <Lock className="h-3.5 w-3.5" />
-                    <span className="font-semibold text-xs">Protection</span>
+                  <div className="ui-panel p-3 space-y-1 col-span-full">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <LockCloseIcon className="size-3.5" aria-hidden />
+                      <span className="font-medium text-[11px]">Protection</span>
+                    </div>
+                    <p className="font-medium text-foreground">
+                      {detailsLink.isPasswordProtected ? (
+                        <span className="text-foreground font-semibold inline-flex items-center gap-1">
+                          <LockCloseIcon className="size-3" aria-hidden /> Password protected
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">None</span>
+                      )}
+                    </p>
                   </div>
-                  <p className="font-medium text-foreground">
-                    {detailsLink.isPasswordProtected ? (
-                      <span className="text-amber-500 font-semibold flex items-center gap-1">
-                        <Lock className="h-3 w-3" /> Protected
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">None</span>
-                    )}
-                  </p>
                 </div>
               </div>
             </div>
           )}
 
           <DialogFooter className="flex-col sm:flex-row gap-2 sm:justify-between">
-            <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="grid min-[400px]:grid-cols-2 gap-2 w-full sm:flex sm:w-auto">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => exportSingleLinkData(detailsLink!, "csv")}
                 className="w-full sm:w-auto text-xs cursor-pointer gap-1.5"
               >
-                <FileSpreadsheet className="h-3.5 w-3.5" />
+                <FileIcon className="h-3.5 w-3.5" aria-hidden />
                 Download CSV
               </Button>
               <Button
@@ -871,7 +735,7 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
                 onClick={() => exportSingleLinkData(detailsLink!, "json")}
                 className="w-full sm:w-auto text-xs cursor-pointer gap-1.5"
               >
-                <FileJson className="h-3.5 w-3.5" />
+                <CodeIcon className="h-3.5 w-3.5" aria-hidden />
                 Download JSON
               </Button>
             </div>
@@ -886,7 +750,7 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
                 }}
                 className="w-full sm:w-auto text-xs cursor-pointer gap-1.5"
               >
-                <BarChart2 className="h-3.5 w-3.5" />
+                <GraphBarLineIcon className="h-3.5 w-3.5" aria-hidden />
                 Analytics
               </Button>
             </div>
@@ -900,12 +764,14 @@ export function MyLinksPage({ onViewAnalytics }: MyLinksPageProps) {
 function IconBtn({
   children,
   title,
+  label,
   onClick,
   disabled,
   className = "",
 }: {
   children: React.ReactNode
-  title?: string
+  title: string
+  label: string
   onClick?: () => void
   disabled?: boolean
   className?: string
@@ -914,11 +780,13 @@ function IconBtn({
     <button
       type="button"
       title={title}
+      aria-label={title}
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-8 w-8 items-center justify-center rounded-sm hover:bg-muted transition-colors text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
+      className={`flex h-12 min-w-0 flex-col gap-1 @min-[840px]:size-8 items-center justify-center rounded-[8px] hover:bg-muted transition-colors text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${className}`}
     >
       {children}
+      <span className="text-[11px] leading-none @min-[840px]:hidden">{label}</span>
     </button>
   )
 }

@@ -5,7 +5,7 @@ import { AuthScreen } from "@/components/auth-screen"
 import { DashboardShell } from "@/components/dashboard-shell"
 import { LandingPage } from "@/pages/LandingPage"
 import { OAuthCallback } from "@/pages/OAuthCallback"
-import { Loader2, Lock, Eye, EyeOff, AlertTriangle, KeyRound } from "lucide-react"
+import { RefreshIcon, LockCloseIcon, EyeOnIcon, EyeOffIcon, AlertTriangleIcon, KeyLeftIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { unlockShortUrl } from "@/lib/urls-api"
 import { ApiError } from "@/lib/api"
@@ -28,9 +28,13 @@ function AppRoutes() {
 
   if (!isHydrated) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background text-muted-foreground">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-2 text-sm">Loading...</span>
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <div className="ui-shell">
+          <div className="ui-panel flex items-center gap-3 px-5 py-3.5 text-sm text-muted-foreground">
+            <RefreshIcon className="size-4 animate-spin text-brand" aria-hidden />
+            <span>Loading shrtn…</span>
+          </div>
+        </div>
       </div>
     )
   }
@@ -116,76 +120,85 @@ function RedirectHandler() {
 
   if (requiresPassword) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-background px-4">
-        <div className="w-full max-w-sm rounded-sm border border-border/80 bg-card p-6 shadow-md space-y-4">
-          <div className="flex flex-col items-center gap-2 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
-              <Lock className="h-6 w-6" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold">Password Protected Link</h2>
-              <p className="text-xs text-muted-foreground mt-0.5 font-mono">
-                /{shortCode}
-              </p>
-            </div>
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              attemptUnlock(password)
-            }}
-            className="space-y-3"
-          >
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-muted-foreground">
-                Enter Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter password to access"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isSubmitting}
-                  autoFocus
-                  className="w-full rounded-sm border border-input bg-background pl-3 pr-9 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
+      <div className="flex min-h-screen w-screen items-center justify-center bg-background px-4 py-8">
+        <div className="ui-shell-lg w-full max-w-sm">
+          <div className="ui-panel-lg p-6 space-y-5">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <span className="ui-icon-tile size-11 bg-warning-soft border-warning-border text-warning">
+                <LockCloseIcon className="size-5" aria-hidden />
+              </span>
+              <div className="space-y-1">
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                  Password protected link
+                </h2>
+                <p className="text-xs text-muted-foreground tracking-[-0.01em]">
+                  shrtn.fun/{shortCode}
+                </p>
               </div>
             </div>
 
-            {error && (
-              <div className="rounded-sm bg-destructive/10 border border-destructive/20 px-3 py-2 text-xs text-destructive flex items-center gap-1.5">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              disabled={isSubmitting || !password.trim()}
-              className="w-full text-xs font-semibold rounded-sm gap-1.5 cursor-pointer"
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                attemptUnlock(password)
+              }}
+              className="space-y-4"
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Unlocking…
-                </>
-              ) : (
-                <>
-                  <KeyRound className="h-3.5 w-3.5" />
-                  Unlock & Continue
-                </>
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter password to access"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={isSubmitting}
+                    autoFocus
+                    className="h-10 w-full rounded-[10px] border border-input bg-background pl-3 pr-10 text-sm text-foreground shadow-[inset_0_1px_2px_rgb(23_24_33/0.04)] placeholder:text-muted-foreground focus-visible:border-brand-border focus-visible:ring-3 focus-visible:ring-ring/35 focus-visible:outline-none dark:bg-input/20 dark:shadow-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-1"
+                  >
+                    {showPassword ? <EyeOffIcon className="size-4" aria-hidden /> : <EyeOnIcon className="size-4" aria-hidden />}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div className="rounded-[10px] bg-destructive/10 border border-destructive/20 px-3 py-2 text-xs text-destructive flex items-center gap-2">
+                  <AlertTriangleIcon className="size-3.5 shrink-0" aria-hidden />
+                  <span>{error}</span>
+                </div>
               )}
-            </Button>
-          </form>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting || !password.trim()}
+                className="w-full h-10"
+              >
+                {isSubmitting ? (
+                  <>
+                    <RefreshIcon className="size-4 animate-spin" aria-hidden />
+                    Unlocking…
+                  </>
+                ) : (
+                  <>
+                    <KeyLeftIcon className="size-4" aria-hidden />
+                    Unlock & continue
+                  </>
+                )}
+              </Button>
+            </form>
+          </div>
+          <div className="flex items-center justify-between px-3 py-2.5 text-[11px] text-muted-foreground">
+            <img src="/logo.svg" alt="shrtn" className="h-3.5 w-auto opacity-75 dark:invert" />
+            <span>Protected destination</span>
+          </div>
         </div>
       </div>
     )
@@ -193,22 +206,36 @@ function RedirectHandler() {
 
   if (error) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-background px-4">
-        <div className="w-full max-w-sm rounded-sm border border-destructive/20 bg-card p-6 shadow-md space-y-3 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-            <AlertTriangle className="h-6 w-6" />
+      <div className="flex min-h-screen w-screen items-center justify-center bg-background px-4 py-8">
+        <div className="ui-shell-lg w-full max-w-sm">
+          <div className="ui-panel-lg p-6 space-y-3 text-center">
+            <div className="mx-auto flex size-11 items-center justify-center rounded-[10px] bg-destructive/10 border border-destructive/20 text-destructive">
+              <AlertTriangleIcon className="size-5" aria-hidden />
+            </div>
+            <h2 className="text-base font-semibold tracking-tight text-foreground">Link unavailable</h2>
+            <p className="text-sm text-muted-foreground">{error}</p>
+            <div className="pt-2">
+              <Button variant="outline" size="sm" onClick={() => { window.location.href = "/" }}>
+                Go home
+              </Button>
+            </div>
           </div>
-          <h2 className="text-base font-bold">Link Error</h2>
-          <p className="text-xs text-muted-foreground">{error}</p>
+          <div className="flex items-center justify-center py-2.5">
+            <img src="/logo.svg" alt="shrtn" className="h-3.5 w-auto opacity-75 dark:invert" />
+          </div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex h-screen items-center justify-center bg-background text-muted-foreground">
-      <Loader2 className="h-8 w-8 animate-spin" />
-      <span className="ml-2 text-sm">Redirecting…</span>
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="ui-shell">
+        <div className="ui-panel flex items-center gap-3 px-5 py-3.5 text-sm text-muted-foreground">
+          <RefreshIcon className="size-4 animate-spin text-brand" aria-hidden />
+          <span>Redirecting…</span>
+        </div>
+      </div>
     </div>
   )
 }

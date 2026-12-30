@@ -1,6 +1,6 @@
 import { useTheme } from "@/providers/theme-provider"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { CheckTickCircleIcon, InformationCircleIcon, AlertTriangleIcon, AlertCircleIcon, RefreshIcon } from "@/components/icons"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
@@ -11,19 +11,19 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       icons={{
         success: (
-          <CircleCheckIcon className="size-4" />
+          <CheckTickCircleIcon className="size-4" aria-hidden />
         ),
         info: (
-          <InfoIcon className="size-4" />
+          <InformationCircleIcon className="size-4" aria-hidden />
         ),
         warning: (
-          <TriangleAlertIcon className="size-4" />
+          <AlertTriangleIcon className="size-4" aria-hidden />
         ),
         error: (
-          <OctagonXIcon className="size-4" />
+          <AlertCircleIcon className="size-4" aria-hidden />
         ),
         loading: (
-          <Loader2Icon className="size-4 animate-spin" />
+          <RefreshIcon className="size-4 animate-spin" aria-hidden />
         ),
       }}
       style={

@@ -1,22 +1,22 @@
 import { useState, useEffect } from "react"
 import {
-  Loader2,
-  Link as LinkIcon,
-  Link2,
-  CheckCircle2,
-  Copy,
-  ExternalLink,
-  AlertTriangle,
-  QrCode,
-  Lock,
-  Eye,
-  EyeOff,
-  X,
-  Clock,
-  Smartphone,
-  Flame,
-  Tag,
-} from "lucide-react"
+  RefreshIcon,
+  LinkSlantIcon,
+  CopyIcon,
+  CopyCopiedIcon,
+  ExternalLinkSquareIcon,
+  AlertTriangleIcon,
+  QrIcon,
+  LockCloseIcon,
+  EyeOnIcon,
+  EyeOffIcon,
+  MultipleCrossCancelIcon,
+  ClockIcon,
+  PhoneIcon,
+  FireIcon,
+  TagIcon,
+  ChevronDownIcon,
+} from "@/components/icons"
 import { useAuth } from "@/providers/auth-provider"
 import { createShortUrl, getUserUrls } from "@/lib/urls-api"
 import { ApiError } from "@/lib/api"
@@ -26,7 +26,6 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 
 const URL_LIMIT = 25
@@ -153,161 +152,172 @@ export function ShortenPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl py-10 px-4 space-y-5">
+    <div className="mx-auto w-full max-w-3xl space-y-6 py-8">
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-lg font-semibold text-foreground tracking-tight">Shorten a URL</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Create smart links with custom aliases, expiry, and device routing.
-          </p>
-        </div>
-        {urlCount !== null && (
-          <Badge
-            variant={atLimit ? "destructive" : nearLimit ? "outline" : "secondary"}
-            className="shrink-0 font-mono text-xs mt-0.5"
-          >
-            {urlCount} / {URL_LIMIT}
-          </Badge>
-        )}
+      <div>
+        <h1 className="text-2xl font-semibold text-foreground tracking-[-0.025em]">
+          Shorten a URL
+        </h1>
+        <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+          Create smart links with custom aliases, expiry, and device routing.
+        </p>
       </div>
-
-      {/* Quota bar */}
-      {urlCount !== null && (
-        <div className="h-1 w-full rounded-full bg-muted overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all duration-500 ${
-              atLimit ? "bg-destructive" : nearLimit ? "bg-amber-500" : "bg-primary"
-            }`}
-            style={{ width: `${Math.min((urlCount / URL_LIMIT) * 100, 100)}%` }}
-          />
-        </div>
-      )}
 
       {/* Limit warning */}
       {atLimit && (
-        <div className="flex items-start gap-2.5 rounded-md border border-destructive/20 bg-destructive/10 px-4 py-3">
-          <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-[12px] border border-destructive/20 bg-destructive/10 px-4 py-3">
+          <AlertTriangleIcon className="size-4 text-destructive shrink-0 mt-0.5" aria-hidden />
           <div>
             <p className="text-sm font-medium text-destructive">Quota reached</p>
-            <p className="text-sm text-muted-foreground mt-0.5">Delete existing links to create new ones.</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Delete existing links to create new ones.</p>
           </div>
         </div>
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
-
-        {/* URL Input */}
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-            <Input
-              id="long-url"
-              type="url"
-              placeholder="https://your-long-url.com/..."
-              value={longUrl}
-              onChange={(e) => setLongUrl(e.target.value)}
-              disabled={isLoading || atLimit}
-              className="pl-9 pr-9 h-10 text-sm font-mono"
-            />
-            {longUrl && !isLoading && (
-              <button
-                type="button"
-                onClick={() => setLongUrl("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="ui-shell-lg">
+          <div className="ui-panel-lg p-4 @xl:px-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="long-url" className="text-sm font-medium text-foreground">
+                Destination URL
+              </label>
+              {urlCount !== null && (
+                <div className="flex items-center gap-2.5">
+                  <div aria-hidden className="hidden h-1 w-20 overflow-hidden rounded-full bg-selected-border @xl:block">
+                    <div
+                      className={`h-full rounded-full transition-[width] ${atLimit ? "bg-destructive" : nearLimit ? "bg-warning" : "bg-foreground"}`}
+                      style={{ width: `${Math.min((urlCount / URL_LIMIT) * 100, 100)}%` }}
+                    />
+                  </div>
+                  <span className={`tabular-nums ${atLimit ? "ui-pill-danger" : nearLimit ? "ui-pill-warning" : "ui-pill-muted"}`}>
+                    {urlCount} / {URL_LIMIT} links used
+                  </span>
+                </div>
+              )}
+            </div>
+            <div className="flex flex-col gap-2.5 @xl:flex-row">
+              <div className="relative min-w-0 flex-1">
+                <LinkSlantIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" aria-hidden />
+                <Input
+                  id="long-url"
+                  type="url"
+                  placeholder="https://your-long-url.com/..."
+                  value={longUrl}
+                  onChange={(e) => setLongUrl(e.target.value)}
+                  disabled={isLoading || atLimit}
+                  className="h-10 rounded-[9px] px-9 @xl:text-sm dark:bg-background"
+                />
+                {longUrl && !isLoading && (
+                  <button
+                    type="button"
+                    aria-label="Clear destination URL"
+                    onClick={() => setLongUrl("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-1"
+                  >
+                    <MultipleCrossCancelIcon className="size-3.5" aria-hidden />
+                  </button>
+                )}
+              </div>
+              <Button
+                type="submit"
+                disabled={isLoading || atLimit}
+                className="h-10 shrink-0 rounded-[9px] px-4 [--shadow-btn-primary:inset_0_0_0_1px_var(--brand-border-solid),inset_0_2px_0_rgb(255_255_255/0.4)]"
               >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
+                {isLoading ? (
+                  <><RefreshIcon className="size-4 animate-spin" aria-hidden /> Creating…</>
+                ) : (
+                  <>
+                    <LinkSlantIcon className="size-4" aria-hidden />
+                    Shorten
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
-          <Button
-            type="submit"
-            disabled={isLoading || atLimit}
-            className="h-10 px-4 text-sm font-semibold cursor-pointer shrink-0"
-          >
-            {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <>
-                <LinkIcon className="h-3.5 w-3.5 mr-1.5" />
-                Shorten
-              </>
-            )}
-          </Button>
         </div>
 
-        {/* Options Card */}
-        <Card className="border-border/50">
-          <CardContent className="p-5">
+        {/* Options Shell */}
+        <div className="ui-shell-lg">
+          <div className="ui-panel-lg p-4 @xl:p-5">
+            <div className="mb-4">
+              <h2 className="text-sm font-semibold text-foreground">Link settings</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">Optional controls for how your short link behaves</p>
+            </div>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="w-full">
-                <TabsTrigger value="basic" className="flex-1 gap-1.5 text-sm cursor-pointer">
-                  <Tag className="h-3.5 w-3.5 text-blue-500" />
-                  Alias & Expiry
+              <TabsList className="grid w-full grid-cols-3 gap-1 p-1 rounded-[14px]">
+                <TabsTrigger value="basic" className="h-10 @xl:h-9 min-w-0 gap-1.5 px-1 text-xs @xl:text-[13px] cursor-pointer @max-xl:[&_svg]:hidden">
+                  <TagIcon className="size-3.5" aria-hidden />
+                  <span className="@xl:hidden">Basics</span>
+                  <span className="hidden @xl:inline">Alias & expiry</span>
                 </TabsTrigger>
-                <TabsTrigger value="security" className="flex-1 gap-1.5 text-sm cursor-pointer">
-                  <Flame className="h-3.5 w-3.5 text-amber-500" />
-                  Auto-Destruct
+                <TabsTrigger value="security" className="h-10 @xl:h-9 min-w-0 gap-1.5 px-1 text-xs @xl:text-[13px] cursor-pointer @max-xl:[&_svg]:hidden">
+                  <FireIcon className="size-3.5" aria-hidden />
+                  <span className="@xl:hidden">Limits</span>
+                  <span className="hidden @xl:inline">Auto-destruct</span>
                 </TabsTrigger>
-                <TabsTrigger value="routing" className="flex-1 gap-1.5 text-sm cursor-pointer">
-                  <Smartphone className="h-3.5 w-3.5 text-emerald-500" />
-                  Device Routes
+                <TabsTrigger value="routing" className="h-10 @xl:h-9 min-w-0 gap-1.5 px-1 text-xs @xl:text-[13px] cursor-pointer @max-xl:[&_svg]:hidden">
+                  <PhoneIcon className="size-3.5" aria-hidden />
+                  <span className="@xl:hidden">Devices</span>
+                  <span className="hidden @xl:inline">Device routes</span>
                 </TabsTrigger>
               </TabsList>
 
               {/* Tab: Alias & Expiry */}
               <TabsContent value="basic" className="mt-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="custom-code" className="text-sm font-medium text-foreground leading-none">
-                      Custom Alias
+                <div className="grid grid-cols-1 @xl:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="custom-code" className="text-[13px] font-medium text-foreground">
+                      Custom alias
                     </label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground select-none font-mono">/</span>
-                      <Input
+                    <div className="flex h-10 w-full items-stretch overflow-hidden rounded-[10px] border border-input bg-background shadow-[inset_0_1px_2px_rgb(23_24_33/0.04)] transition-[border-color,box-shadow] duration-150 focus-within:border-brand-border focus-within:ring-3 focus-within:ring-ring/35 dark:bg-input/20 dark:shadow-none">
+                      <span className="flex items-center border-r border-input bg-shell/75 px-3 text-[13px] font-medium tracking-[-0.01em] text-muted-foreground select-none whitespace-nowrap">
+                        shrtn.fun/
+                      </span>
+                      <input
                         id="custom-code"
                         type="text"
-                        placeholder="my-link"
+                        placeholder="summer-launch"
                         value={customCode}
                         onChange={(e) => setCustomCode(e.target.value)}
                         disabled={isLoading || atLimit}
-                        className="pl-7 text-sm font-mono h-10"
+                        className="min-w-0 flex-1 bg-transparent px-3 text-base md:text-sm tracking-[-0.01em] text-foreground placeholder:text-muted-foreground/75 outline-none disabled:cursor-not-allowed disabled:opacity-60"
                       />
                     </div>
-                    <p className="text-xs text-muted-foreground leading-none">Leave blank to auto-generate.</p>
+                    <p className="text-xs text-muted-foreground">Leave blank to auto-generate.</p>
                   </div>
 
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="expiry-option" className="text-sm font-medium text-foreground leading-none flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                      Expires After
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="expiry-option" className="text-[13px] font-medium text-foreground">
+                      Expires after
                     </label>
-                    <select
-                      id="expiry-option"
-                      value={expiryOption}
-                      onChange={(e) => setExpiryOption(e.target.value as any)}
-                      disabled={isLoading || atLimit}
-                      className="w-full rounded-md border border-input bg-background px-3 h-10 text-sm focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
-                    >
-                      <option value="1">1 Day</option>
-                      <option value="7">7 Days</option>
-                      <option value="30">30 Days (Default)</option>
-                      <option value="90">90 Days</option>
-                    </select>
-                    <p className="text-xs text-muted-foreground leading-none">Link stops working after this period.</p>
+                    <div className="relative">
+                      <select
+                        id="expiry-option"
+                        value={expiryOption}
+                        onChange={(e) => setExpiryOption(e.target.value as typeof expiryOption)}
+                        disabled={isLoading || atLimit}
+                        className="h-10 w-full appearance-none rounded-[10px] border border-input bg-background pl-3 pr-9 text-base md:text-sm text-foreground shadow-[inset_0_1px_2px_rgb(23_24_33/0.04)] focus-visible:border-brand-border focus-visible:ring-3 focus-visible:ring-ring/35 focus-visible:outline-none cursor-pointer dark:bg-input/20 dark:shadow-none"
+                      >
+                        <option value="1">1 day</option>
+                        <option value="7">7 days</option>
+                        <option value="30">30 days (default)</option>
+                        <option value="90">90 days</option>
+                      </select>
+                      <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" aria-hidden />
+                    </div>
+                    <p className="text-xs text-muted-foreground">Link stops working after this period.</p>
                   </div>
                 </div>
               </TabsContent>
 
               {/* Tab: Auto-Destruct */}
               <TabsContent value="security" className="mt-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="max-clicks" className="text-sm font-medium text-foreground leading-none flex items-center gap-1.5">
-                      <Flame className="h-3.5 w-3.5 text-amber-500" />
-                      Burn After N Clicks
+                <div className="grid grid-cols-1 @xl:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="max-clicks" className="text-[13px] font-medium text-foreground">
+                      Burn after clicks
                     </label>
                     <Input
                       id="max-clicks"
@@ -317,15 +327,14 @@ export function ShortenPage() {
                       value={maxClicks}
                       onChange={(e) => setMaxClicks(e.target.value)}
                       disabled={isLoading || atLimit}
-                      className="text-sm font-mono h-10"
+                      className="text-base md:text-sm h-10 tabular-nums"
                     />
-                    <p className="text-xs text-muted-foreground leading-none">Link deactivates after this many visits.</p>
+                    <p className="text-xs text-muted-foreground">Link deactivates after this many visits.</p>
                   </div>
 
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="link-password" className="text-sm font-medium text-foreground leading-none flex items-center gap-1.5">
-                      <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-                      Password Lock
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="link-password" className="text-[13px] font-medium text-foreground">
+                      Password lock
                     </label>
                     <div className="relative">
                       <Input
@@ -335,27 +344,28 @@ export function ShortenPage() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         disabled={isLoading || atLimit}
-                        className="pr-9 text-sm h-10"
+                        className="pr-9 text-base md:text-sm h-10"
                       />
                       <button
                         type="button"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-1"
                       >
-                        {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        {showPassword ? <EyeOffIcon className="size-3.5" aria-hidden /> : <EyeOnIcon className="size-3.5" aria-hidden />}
                       </button>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-none">Visitors must enter this to open the link.</p>
+                    <p className="text-xs text-muted-foreground">Visitors must enter this to open the link.</p>
                   </div>
                 </div>
               </TabsContent>
 
               {/* Tab: Device Routes */}
               <TabsContent value="routing" className="mt-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="ios-url" className="text-sm font-medium text-foreground leading-none">
-                      iOS Redirect
+                <div className="grid grid-cols-1 @xl:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="ios-url" className="text-[13px] font-medium text-foreground">
+                      iOS redirect
                     </label>
                     <Input
                       id="ios-url"
@@ -364,13 +374,13 @@ export function ShortenPage() {
                       value={iosUrl}
                       onChange={(e) => setIosUrl(e.target.value)}
                       disabled={isLoading || atLimit}
-                      className="text-sm font-mono h-10"
+                      className="text-base md:text-sm h-10"
                     />
                   </div>
 
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="android-url" className="text-sm font-medium text-foreground leading-none">
-                      Android Redirect
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="android-url" className="text-[13px] font-medium text-foreground">
+                      Android redirect
                     </label>
                     <Input
                       id="android-url"
@@ -379,22 +389,22 @@ export function ShortenPage() {
                       value={androidUrl}
                       onChange={(e) => setAndroidUrl(e.target.value)}
                       disabled={isLoading || atLimit}
-                      className="text-sm font-mono h-10"
+                      className="text-base md:text-sm h-10"
                     />
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground mt-4 leading-none">
-                  iOS/Android visitors will be sent to the respective URL. Others go to the main destination.
+                <p className="text-xs text-muted-foreground mt-4">
+                  iOS and Android visitors are sent to their matching URL; everyone else hits the main destination.
                 </p>
               </TabsContent>
             </Tabs>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Error */}
         {error && (
-          <div className="flex items-center gap-2 rounded-md border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
+          <div role="alert" className="flex items-center gap-2 rounded-[12px] border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <AlertTriangleIcon className="size-4 shrink-0" aria-hidden />
             <span>{error}</span>
           </div>
         )}
@@ -402,48 +412,47 @@ export function ShortenPage() {
 
       {/* Result */}
       {result && (
-        <Card className="border-emerald-500/25 bg-emerald-500/5 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <CardContent className="p-5 space-y-4">
-
+        <div className="ui-shell-lg animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="ui-panel-lg p-5 space-y-4">
             {/* Status row */}
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-sm font-medium">
-                <CheckCircle2 className="h-4 w-4" />
+              <span className="ui-pill-active text-xs px-2.5 py-1">
+                <span className="ui-status-dot" />
                 Link created
-              </div>
+              </span>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {result.isPasswordProtected && (
-                  <Badge variant="outline" className="text-xs border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                    <Lock className="h-3 w-3 mr-1" /> Password
+                  <Badge variant="secondary">
+                    <LockCloseIcon className="size-3" aria-hidden /> Password
                   </Badge>
                 )}
                 {result.maxClicks != null && (
-                  <Badge variant="outline" className="text-xs border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400">
-                    <Flame className="h-3 w-3 mr-1" /> {result.maxClicks} clicks
+                  <Badge variant="secondary">
+                    <FireIcon className="size-3" aria-hidden /> {result.maxClicks} clicks
                   </Badge>
                 )}
                 {(result.iosUrl || result.androidUrl) && (
-                  <Badge variant="outline" className="text-xs border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                    <Smartphone className="h-3 w-3 mr-1" /> Smart routed
+                  <Badge variant="secondary">
+                    <PhoneIcon className="size-3" aria-hidden /> Smart routed
                   </Badge>
                 )}
               </div>
             </div>
 
             {/* Short URL display */}
-            <div className="flex items-center gap-2">
-              <div className="flex-1 min-w-0 rounded-md border border-border bg-muted/40 px-3 h-10 flex items-center">
-                <span className="font-mono text-sm font-semibold text-primary truncate">{result.shortUrl}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-0 basis-full rounded-[10px] border border-selected-border bg-selected px-3.5 h-10 flex items-center @xl:basis-auto @xl:flex-1">
+                <span className="text-sm font-semibold tracking-[-0.01em] text-foreground truncate">{result.shortUrl}</span>
               </div>
-              <Button onClick={handleCopy} size="sm" className="shrink-0 gap-1.5 cursor-pointer">
+              <Button onClick={handleCopy} size="sm" className="h-10 px-4 shrink-0">
                 {copied ? (
                   <>
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <CopyCopiedIcon className="size-3.5" aria-hidden />
                     Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" />
+                    <CopyIcon className="size-3.5" aria-hidden />
                     Copy
                   </>
                 )}
@@ -451,35 +460,36 @@ export function ShortenPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="shrink-0 gap-1.5 cursor-pointer"
+                className="h-10 px-3.5 shrink-0"
                 onClick={() => {
                   setQrCodeUrl(result.shortUrl)
                   setQrCodeCode(result.shortCode)
                 }}
               >
-                <QrCode className="h-3.5 w-3.5" />
+                <QrIcon className="size-3.5" aria-hidden />
                 QR
               </Button>
               <Button
-                variant="ghost"
-                size="sm"
-                className="shrink-0 cursor-pointer"
+                variant="outline"
+                size="icon"
+                aria-label="Open short link in a new tab"
+                className="size-10 shrink-0"
                 onClick={() => window.open(result.shortUrl, "_blank")}
               >
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLinkSquareIcon className="size-3.5" aria-hidden />
               </Button>
             </div>
+          </div>
 
-            {/* Meta row */}
-            <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-border/40 pt-3">
-              <div className="flex items-center gap-1.5">
-                <Clock className="h-3 w-3" />
-                Expires {new Date(result.expiresAt).toLocaleDateString()}
-              </div>
-              <code className="text-foreground/70 text-xs">/{result.shortCode}</code>
+          {/* Shell Footer Caption */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 pb-1 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 tabular-nums">
+              <ClockIcon className="size-3" aria-hidden />
+              Expires {new Date(result.expiresAt).toLocaleDateString()}
             </div>
-          </CardContent>
-        </Card>
+            <span className="wrap-anywhere text-foreground/80 font-medium tracking-[-0.01em]">/{result.shortCode}</span>
+          </div>
+        </div>
       )}
 
       <QrCodeDialog

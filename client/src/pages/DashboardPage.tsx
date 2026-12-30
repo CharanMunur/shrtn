@@ -3,22 +3,24 @@ import { useAuth } from "@/providers/auth-provider"
 import { getUserUrls } from "@/lib/urls-api"
 import { formatRelativeTime, enrichUrls, type EnrichedUrl } from "@/lib/url"
 import {
-  Link2,
-  BarChart2,
-  CheckCircle2,
-  XCircle,
-  TrendingUp,
-  Zap,
-  Clock,
-  ArrowRight,
-} from "lucide-react"
+  LinkSlantIcon,
+  GraphBarLineIcon,
+  CheckTickCircleIcon,
+  MultipleCrossCancelCircleIcon,
+  GraphTrendLineUpwardIcon,
+  LightningThunderElectricOnIcon,
+  ClockIcon,
+  ArrowRightIcon,
+  PlusIcon,
+} from "@/components/icons"
+import { Button } from "@/components/ui/button"
 
 interface DashboardPageProps {
   onNavigate: (page: "shorten" | "links" | "analytics") => void
 }
 
 export function DashboardPage({ onNavigate }: DashboardPageProps) {
-  const { token, email } = useAuth()
+  const { token } = useAuth()
   const [urls, setUrls] = useState<EnrichedUrl[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
@@ -45,156 +47,180 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const totalClicks = urls.reduce((sum, u) => sum + u.totalClicks, 0)
   const recentUrls = [...urls].slice(0, 5)
 
-  const greeting = (() => {
-    const hour = new Date().getHours()
-    if (hour < 12) return "Good morning"
-    if (hour < 17) return "Good afternoon"
-    return "Good evening"
-  })()
-
   return (
     <div className="space-y-8 py-8">
-      {/* Welcome */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          {greeting}
-          {email ? `, ${email.split("@")[0]}` : ""}! 👋
-        </h1>
-        <p className="mt-1 text-muted-foreground text-sm">
-          Here's an overview of your short links.
-        </p>
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            An overview of your short links and their activity
+          </p>
+        </div>
+        <Button onClick={() => onNavigate("shorten")}>
+          <PlusIcon className="size-4" aria-hidden />
+          Shorten a URL
+        </Button>
       </div>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard
-          icon={<Link2 className="h-5 w-5" />}
-          label="Total Links"
-          value={isLoading ? "—" : urls.length.toString()}
-          sub="all time"
-        />
-        <StatCard
-          icon={<CheckCircle2 className="h-5 w-5" />}
-          label="Active"
-          value={isLoading ? "—" : activeUrls.length.toString()}
-          sub="currently live"
-          accent="green"
-        />
-        <StatCard
-          icon={<XCircle className="h-5 w-5" />}
-          label="Expired"
-          value={isLoading ? "—" : expiredUrls.length.toString()}
-          sub="past 30 days"
-          accent="red"
-        />
-        <StatCard
-          icon={<TrendingUp className="h-5 w-5" />}
-          label="Total Clicks"
-          value={isLoading ? "—" : totalClicks.toLocaleString()}
-          sub="across all links"
-          accent="blue"
-        />
+      {/* Stat strip inside a cohesive landing-style outer shell */}
+      <div className="ui-shell-lg">
+        <div className="grid grid-cols-2 @min-[720px]:grid-cols-4 gap-1.5">
+          <StatCard
+            icon={<LinkSlantIcon className="size-4" aria-hidden />}
+            label="Total links"
+            value={isLoading ? "—" : urls.length.toString()}
+            sub="All time"
+          />
+          <StatCard
+            icon={<CheckTickCircleIcon className="size-4" aria-hidden />}
+            label="Active"
+            value={isLoading ? "—" : activeUrls.length.toString()}
+            sub="Currently live"
+          />
+          <StatCard
+            icon={<MultipleCrossCancelCircleIcon className="size-4" aria-hidden />}
+            label="Expired"
+            value={isLoading ? "—" : expiredUrls.length.toString()}
+            sub="Past expiry"
+          />
+          <StatCard
+            icon={<GraphTrendLineUpwardIcon className="size-4" aria-hidden />}
+            label="Total clicks"
+            value={isLoading ? "—" : totalClicks.toLocaleString()}
+            sub="Across all links"
+          />
+        </div>
       </div>
 
-      {/* Quick actions */}
-      <div>
-        <h2 className="text-sm font-semibold text-foreground mb-3">
-          Quick Actions
+      {/* Quick actions as landing .feature-card siblings */}
+      <div className="space-y-3">
+        <h2 className="text-sm font-semibold text-foreground">
+          Quick actions
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 @min-[700px]:grid-cols-3 gap-3.5">
           <QuickAction
-            icon={<Zap className="h-5 w-5" />}
+            icon={<LightningThunderElectricOnIcon className="size-4" aria-hidden />}
             title="Shorten a URL"
             description="Create a new short link instantly"
+            actionLabel="Create link"
             onClick={() => onNavigate("shorten")}
           />
           <QuickAction
-            icon={<Link2 className="h-5 w-5" />}
-            title="Manage Links"
+            icon={<LinkSlantIcon className="size-4" aria-hidden />}
+            title="Manage links"
             description="View, toggle, or delete your links"
+            actionLabel="Open library"
             onClick={() => onNavigate("links")}
           />
           <QuickAction
-            icon={<BarChart2 className="h-5 w-5" />}
-            title="View Analytics"
-            description="Track clicks, browsers & OS"
+            icon={<GraphBarLineIcon className="size-4" aria-hidden />}
+            title="View analytics"
+            description="Track clicks, browsers, and OS"
+            actionLabel="See insights"
             onClick={() => onNavigate("analytics")}
           />
         </div>
       </div>
 
-      {/* Recent links */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
+      {/* Recent links inside landing .analytics-shell frame */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-foreground">
-            Recent Links
+            Recent links
           </h2>
           <button
             type="button"
             onClick={() => onNavigate("links")}
-            className="text-xs text-primary hover:underline flex items-center gap-1"
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-ink hover:underline cursor-pointer"
           >
-            View all <ArrowRight className="h-3 w-3" />
+            View all <ArrowRightIcon className="size-3.5" aria-hidden />
           </button>
         </div>
 
-        {isLoading ? (
-          <div className="rounded-sm border border-border bg-card p-6 space-y-3">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="h-10 rounded-sm bg-muted animate-pulse" />
-            ))}
-          </div>
-        ) : recentUrls.length === 0 ? (
-          <div className="rounded-sm border border-dashed border-border py-12 flex flex-col items-center gap-2 text-center">
-            <Link2 className="h-8 w-8 text-muted-foreground opacity-40" />
-            <p className="text-sm text-muted-foreground">No links yet.</p>
-            <button
-              type="button"
-              onClick={() => onNavigate("shorten")}
-              className="text-sm text-primary hover:underline"
-            >
-              Shorten your first URL →
-            </button>
-          </div>
-        ) : (
-          <div className="rounded-sm border border-border bg-card overflow-hidden shadow-sm divide-y divide-border">
-            {recentUrls.map((url, i) => {
-              const isExpired = url.expiresAt && new Date(url.expiresAt) < new Date()
-              const shortCode = url.shortCode || ""
-              return (
-                <div
-                  key={`${url.shortUrl || url.shortCode || "url"}-${i}`}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors"
-                >
-                  <div
-                    className={`h-2 w-2 rounded-full shrink-0 ${
-                      (url.isActive !== undefined ? url.isActive : url.active) && !isExpired
-                        ? "bg-green-500"
-                        : "bg-muted-foreground/40"
-                    }`}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-mono font-medium text-primary">
-                      {shortCode}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {url.shortUrl}
-                    </p>
-                  </div>
-                  <div className="shrink-0 flex items-center gap-3">
-                    <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-                      {url.totalClicks.toLocaleString()} clicks
-                    </span>
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      {url.expiresAt ? formatRelativeTime(url.expiresAt) : "—"}
+        <div className="ui-shell-lg">
+          {isLoading ? (
+            <div className="ui-panel-lg p-5 space-y-2.5">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-12 rounded-[10px] bg-muted animate-pulse" />
+              ))}
+            </div>
+          ) : recentUrls.length === 0 ? (
+            <div className="ui-panel-lg py-12 px-6 flex flex-col items-center gap-3 text-center">
+              <span className="ui-icon-tile size-10">
+                <LinkSlantIcon className="size-4" aria-hidden />
+              </span>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-foreground">No links yet</p>
+                <p className="text-xs text-muted-foreground">
+                  Create your first short link to start tracking clicks.
+                </p>
+              </div>
+              <Button size="sm" onClick={() => onNavigate("shorten")} className="mt-1">
+                Shorten your first URL
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="ui-panel-lg overflow-hidden divide-y divide-border">
+                {recentUrls.map((url, i) => {
+                  const isExpired = url.expiresAt && new Date(url.expiresAt) < new Date()
+                  const isLive = (url.isActive !== undefined ? url.isActive : url.active) && !isExpired
+                  const shortCode = url.shortCode || ""
+                  return (
+                    <div
+                      key={`${url.shortUrl || url.shortCode || "url"}-${i}`}
+                      className="flex flex-col @xl:flex-row @xl:items-center justify-between gap-2 @xl:gap-3 px-3 @xl:px-4 py-3 hover:bg-muted/35 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <span className="ui-icon-tile size-8 rounded-[9px] shrink-0">
+                          <LinkSlantIcon className="size-3.5" aria-hidden />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold tracking-[-0.01em] text-foreground truncate">
+                            /{shortCode}
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {url.shortUrl}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pl-11 @xl:gap-4 @xl:pl-0">
+                        <span className="text-xs font-semibold tabular-nums text-foreground">
+                          {url.totalClicks.toLocaleString()} clicks
+                        </span>
+                        <div className="hidden @xl:flex items-center gap-1 text-xs text-muted-foreground tabular-nums w-20 justify-end">
+                          <ClockIcon className="size-3 shrink-0" aria-hidden />
+                          <span className="truncate">
+                            {url.expiresAt ? formatRelativeTime(new Date(url.expiresAt)) : "—"}
+                          </span>
+                        </div>
+                        <span className={isLive ? "ui-pill-active" : isExpired ? "ui-pill-warning" : "ui-pill-muted"}>
+                          <span className="ui-status-dot" aria-hidden />
+                          {isLive ? "Active" : isExpired ? "Expired" : "Paused"}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
+                  )
+                })}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 justify-between px-3 pt-2.5 pb-1 text-xs text-muted-foreground">
+                <span className="tabular-nums">
+                  Showing {recentUrls.length} of {urls.length} link{urls.length === 1 ? "" : "s"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("links")}
+                  className="inline-flex items-center gap-1 font-medium text-foreground hover:text-brand-ink transition-colors cursor-pointer"
+                >
+                  Open all links <ArrowRightIcon className="size-3" aria-hidden />
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -205,33 +231,22 @@ function StatCard({
   label,
   value,
   sub,
-  accent,
 }: {
   icon: React.ReactNode
   label: string
   value: string
   sub: string
-  accent?: "green" | "red" | "gray" | "blue"
 }) {
-  const accentClass =
-    accent === "green"
-      ? "text-green-600 dark:text-green-400"
-      : accent === "red"
-        ? "text-destructive"
-        : accent === "blue"
-          ? "text-blue-600 dark:text-blue-400"
-          : accent === "gray"
-            ? "text-muted-foreground"
-            : "text-foreground"
-
   return (
-    <div className="rounded-sm border border-border bg-card p-4 shadow-sm">
-      <div className="flex items-center gap-2 text-muted-foreground mb-2">
-        {icon}
-        <span className="text-xs font-medium">{label}</span>
+    <div className="ui-panel min-w-0 p-3 @xl:p-4 flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <span className="text-muted-foreground/75">{icon}</span>
       </div>
-      <p className={`text-3xl font-bold ${accentClass}`}>{value}</p>
-      <p className="text-xs text-muted-foreground mt-1">{sub}</p>
+      <p className="text-2xl @xl:text-[28px] wrap-anywhere leading-none font-semibold tracking-[-0.03em] tabular-nums text-foreground">
+        {value}
+      </p>
+      <p className="text-[11px] text-muted-foreground">{sub}</p>
     </div>
   )
 }
@@ -240,27 +255,32 @@ function QuickAction({
   icon,
   title,
   description,
+  actionLabel,
   onClick,
 }: {
   icon: React.ReactNode
   title: string
   description: string
+  actionLabel: string
   onClick: () => void
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="text-left rounded-sm border border-border bg-card p-4 shadow-sm hover:bg-muted/40 hover:border-primary/30 transition-all group"
+      className="ui-shell text-left transition-[border-color,background-color] duration-150 hover:border-input group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <div className="flex items-center gap-2 mb-2">
-        <div className="text-muted-foreground group-hover:text-primary transition-colors">
-          {icon}
+      <div className="ui-panel p-4 flex items-start gap-3">
+        <span className="ui-icon-tile size-9 shrink-0 mt-0.5">{icon}</span>
+        <div className="min-w-0">
+          <p className="font-semibold text-sm text-foreground">{title}</p>
+          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{description}</p>
         </div>
-        <ArrowRight className="h-4 w-4 text-muted-foreground/40 ml-auto group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
       </div>
-      <p className="font-semibold text-sm">{title}</p>
-      <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+      <div className="flex flex-wrap items-center gap-2 justify-between px-3 pt-2.5 pb-1 text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+        <span>{actionLabel}</span>
+        <ArrowRightIcon className="size-3.5" aria-hidden />
+      </div>
     </button>
   )
 }

@@ -101,7 +101,8 @@ export const OS_ICONS: Record<string, IconData> = {
   },
 }
 
-export function getBrowserIcon(name: string): IconData | null {
+export function getBrowserIcon(name?: string | null): IconData | null {
+  if (!name) return null
   const k = name.toLowerCase()
   if (k.includes("chrome") || k.includes("chromium")) return BROWSER_ICONS.chrome
   if (k.includes("firefox")) return BROWSER_ICONS.firefox
@@ -117,7 +118,8 @@ export function getBrowserIcon(name: string): IconData | null {
   return null
 }
 
-export function getOsIcon(name: string): IconData | null {
+export function getOsIcon(name?: string | null): IconData | null {
+  if (!name) return null
   const k = name.toLowerCase()
   if (k.includes("windows")) return OS_ICONS.windows
   
@@ -133,7 +135,8 @@ export function getOsIcon(name: string): IconData | null {
   return null
 }
 
-export function getDeviceType(userAgent: string): "Desktop" | "Mobile" | "Tablet" | "Bot" {
+export function getDeviceType(userAgent?: string | null): "Desktop" | "Mobile" | "Tablet" | "Bot" {
+  if (!userAgent) return "Desktop";
   const ua = userAgent.toLowerCase();
   if (ua.includes("tablet")) return "Tablet";
   if (ua.includes("mobile")) return "Mobile";
@@ -184,7 +187,8 @@ const REFERRER_ICONS: Record<string, IconData> = {
   },
 }
 
-export function getReferrerIcon(name: string): IconData | null {
+export function getReferrerIcon(name?: string | null): IconData | null {
+  if (!name) return null
   const k = name.toLowerCase()
   if (k.includes("github")) return REFERRER_ICONS.github
   if (k.includes("twitter") || k.includes("t.co") || k === "x.com") return REFERRER_ICONS.twitter
