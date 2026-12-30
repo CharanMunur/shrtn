@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" fill="none" stroke="#191919" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".9" fill="#191919" stroke="none"/>
+    </pattern>
+    <path id="stub" d="M-74-42Q-74-48-68-48H23a7 7 0 0 0 14 0H68Q74-48 74-42V-11a11 11 0 0 0 0 22V42Q74 48 68 48H37a7 7 0 0 0-14 0H-68Q-74 48-74 42V11a11 11 0 0 0 0-22Z"/>
+    <g id="finder">
+      <rect width="24" height="24" rx="3" fill="#191919"/>
+      <rect x="5" y="5" width="14" height="14" rx="1" fill="white"/>
+      <rect x="9" y="9" width="6" height="6" fill="#191919"/>
+    </g>
+  </defs>
+  <ellipse cx="150" cy="171" rx="69" ry="6" fill="url(#dots)" stroke="none"/>
+  <g transform="translate(150 93) rotate(15)">
+    <use href="#stub" y="6" fill="#191919"/>
+    <use href="#stub" fill="white"/>
+    <path d="M30-35V35" stroke-dasharray="4 6"/>
+    <path d="M40-42H68V-16a17 17 0 0 0 0 32V42H40Z" fill="url(#dots)" stroke="none"/>
+    <path d="M49-32V32M55-32V32" stroke-width="3"/>
+    <g transform="translate(-54 -33)" stroke="none" fill="#191919">
+      <use href="#finder"/>
+      <use href="#finder" x="42"/>
+      <use href="#finder" y="42"/>
+      <path d="M29 0h8v11h-8zM29 16h7v13h12v7H36v6h-7V36H18v-7h11ZM0 29H12V36H0ZM54 29H66V42H60V36H54ZM42 42h12v6h-6v6H36v12h-7V48h13ZM54 54h6v-6h6v18h-6v-6h-6ZM42 60h7v6h-7Z"/>
+    </g>
+  </g>
+  <path d="M63 65 47 58M70 54 60 40M58 77l-9 1M212 30l5-10m5 20 12-6"/>
+  <path stroke="none" fill="#191919" d="M57 131Q58 144 70 145Q58 146 57 159Q56 146 44 145Q56 144 57 131M254 84Q255 94 265 95Q255 96 254 106Q253 96 243 95Q253 94 254 84"/>
+</svg>
