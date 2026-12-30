@@ -66,6 +66,7 @@ function AppRoutes() {
       />
 
       {/* Public Shortcode Redirect Handler */}
+      <Route path="/unlock/:shortCode" element={<RedirectHandler promptForPassword />} />
       <Route path="/:shortCode" element={<RedirectHandler />} />
 
       {/* Catch-all */}
@@ -74,16 +75,20 @@ function AppRoutes() {
   )
 }
 
-function RedirectHandler() {
+function RedirectHandler({ promptForPassword = false }: { promptForPassword?: boolean }) {
   const { shortCode } = useParams()
-  const [requiresPassword, setRequiresPassword] = useState(false)
+  if (!shortCode || !/^[a-zA-Z0-9_-]+$/.test(shortCode)) return <Navigate to="/" replace />
+  return <LinkAccess key={`${promptForPassword}:${shortCode}`} shortCode={shortCode} promptForPassword={promptForPassword} />
+}
+
+function LinkAccess({ shortCode, promptForPassword }: { shortCode: string; promptForPassword: boolean }) {
+  const [requiresPassword, setRequiresPassword] = useState(promptForPassword)
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState("")
 
   const attemptUnlock = useCallback(async (pass?: string) => {
-    if (!shortCode) return
     setIsSubmitting(true)
     setError("")
     try {
@@ -93,7 +98,7 @@ function RedirectHandler() {
       }
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : "Failed to process link"
-      if (msg.includes("Password required")) {
+      if (pass === undefined && err instanceof ApiError && err.status === 401) {
         setRequiresPassword(true)
       } else {
         setError(msg)
@@ -104,19 +109,9 @@ function RedirectHandler() {
   }, [shortCode])
 
   useEffect(() => {
-    if (shortCode) {
-      const reserved = ["signin", "signup", "dashboard"]
-      if (reserved.includes(shortCode.toLowerCase())) {
-        return
-      }
-      attemptUnlock()
-    }
-  }, [shortCode, attemptUnlock])
-
-  const reserved = ["signin", "signup", "dashboard"]
-  if (shortCode && reserved.includes(shortCode.toLowerCase())) {
-    return <Navigate to={`/${shortCode}`} replace />
-  }
+    // The Worker already identified protected links. Wait for the visitor's password.
+    if (!promptForPassword) attemptUnlock()
+  }, [promptForPassword, attemptUnlock])
 
   if (requiresPassword) {
     return (
